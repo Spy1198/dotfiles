@@ -37,6 +37,8 @@ scripts' Lua dispatch strings fail. Do it in this order:
 
 1. **Install** (from a terminal, in the running session): `./install.sh --configs`.
    This backs up `~/.config/hypr` first. Do not run `hyprctl reload` afterwards.
+   It also installs `data/applications/spotify-launcher.desktop` to `~/.local/share/applications`
+   (the old override ran `spicetify watch`, which killed Spotify ~10 s after launch); the existing file is backed up first.
 2. **Log out** of Hyprland.
 3. **Log in** again. Hyprland now finds `hyprland.lua` and uses the Lua manager.
 4. **Verify**:

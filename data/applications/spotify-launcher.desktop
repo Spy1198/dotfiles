@@ -1,0 +1,19 @@
+[Desktop Entry]
+# User-level override of /usr/share/applications/spotify-launcher.desktop (same file name,
+# so it replaces the system entry in rofi/drun). Installed to ~/.local/share/applications
+# by install.sh.
+#
+# Why: the previous override ran scripts/spotify-live.sh, which started Spotify and then
+# `spicetify watch -s` 8 s later. That command restarts Spotify itself, and the restart
+# never comes back, so Spotify vanished ~10 s after launching. Plain spotify-launcher is
+# what works; the spicetify theme is applied by theme.sh (spicetify apply).
+Type=Application
+Name=Spotify
+GenericName=Music Player
+Icon=spotify-launcher
+TryExec=spotify-launcher
+Exec=spotify-launcher %U
+Terminal=false
+MimeType=x-scheme-handler/spotify;
+Categories=Audio;Music;Player;AudioVideo;
+StartupWMClass=spotify

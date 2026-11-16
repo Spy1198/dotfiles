@@ -49,6 +49,18 @@ install_configs() {
     INSTALLED+=("$dest")
   done
 
+  # User-level .desktop overrides (e.g. Spotify) go to ~/.local/share/applications
+  local apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications" d
+  for d in "$REPO"/data/applications/*.desktop; do
+    [ -e "$d" ] || continue
+    if [ -e "$apps/$(basename "$d")" ] && ! cmp -s "$d" "$apps/$(basename "$d")"; then
+      log "Backing up $apps/$(basename "$d")"
+      run mkdir -p "$BACKUP/applications"
+      run cp -a "$apps/$(basename "$d")" "$BACKUP/applications/"
+    fi
+    run install -Dm644 "$d" "$apps/$(basename "$d")"
+  done
+
   if [ "$DRY" = 0 ]; then
     log "Rendering home paths"
     grep -rIl --null '__HOME__' "${INSTALLED[@]}" 2>/dev/null \
