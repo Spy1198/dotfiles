@@ -1,0 +1,27 @@
+:root {
+    --border-color: rgba(0, 240, 255, 0.35);
+    --border-color-active: rgba(255, 42, 109, 1);
+    --bg-color: rgba(11, 11, 20, 0.94);
+    --bg-color-hover: rgba(22, 22, 40, 1);
+    --border-radius: 12px;
+    --border-size: 2px;
+    --border-style: solid;
+    --text-color: rgba(224, 230, 255, 1);
+    --window-padding: 4px;
+    --bg-window-color: rgba(8, 8, 16, 0.9);
+}
+.launcher { background: rgba(11, 11, 20, 0.94); border: 2px solid rgba(0, 240, 255, 0.5); border-radius: 12px; box-shadow: 0 0 18px rgba(0, 240, 255, 0.25); font-family: "JetBrainsMono Nerd Font"; }
+.launcher-input { background: rgba(22, 22, 40, 1); color: #e0e6ff; border-radius: 8px; border-bottom: 2px solid #ff2a6d; }
+.launcher-input:focus-within { outline: 2px solid #00f0ff; }
+.launcher-item { background: transparent; color: #e0e6ff; border-radius: 8px; }
+.launcher-item-inner { background: unset; }
+.launcher-item:hover { background: rgba(255, 42, 109, 0.2); box-shadow: inset 3px 0 0 #ff2a6d; }
+.launcher-item-text { color: #e0e6ff; }
+.launcher-item-details { color: #7882aa; }
+.launcher-key { color: #00f0ff; }
+.launcher-plugin { background: rgba(22, 22, 40, 1); border-radius: 8px; }
+.launcher-plugin-inner { background: unset; }
+.launcher-plugin:hover { background: rgba(0, 240, 255, 0.15); }
+.launcher-plugin-key { color: #00f0ff; }
+.launcher { border: 2px solid rgba(0, 240, 255, 0.9); box-shadow: 0 0 24px rgba(0, 240, 255, 0.4); }
+.launcher-plugins { background: rgba(8, 8, 16, 0.95); border-top: 1px solid rgba(255, 42, 109, 0.5); }
