@@ -15,7 +15,7 @@ for dir in "$REPO"/config/*/; do
   rsync -a --delete \
     --exclude='*.bak' --exclude='*.bak[0-9]*' --exclude='*.pre-cleanup' --exclude='*.bak*' \
     --exclude='*.kvconfig.txt' --exclude='*.log' --exclude='backup/' \
-    --exclude='.current' --exclude='theme.conf' --exclude='rain-color' \
+    --exclude='.current' --exclude='theme.lua' --exclude='rain-color' \
     "$CONF/$name/" "$dir"
 done
 

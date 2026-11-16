@@ -25,7 +25,7 @@ Existing configs are copied to `~/.dotfiles-backup/<timestamp>/` first.
 
 ## Before you run it
 
-- **Monitor names:** the config assumes `eDP-1` (left) and `HDMI-A-1` (right). Change them in `config/hypr/hyprland.conf` and the Waybar config.
+- **Monitor names:** the config assumes `eDP-1` (left) and `HDMI-A-1` (right). Change them in `config/hypr/hyprland.lua` and the Waybar config.
 - **Wallpapers:** not included. Put `cyberpunk.png`, `macos.png`, `red.png` and `green.png` in `~/Pictures/Wallpapers/`.
 - **Hardware fixes:** `./install.sh --msi-bravo15` installs a USB controller workaround for one specific laptop. Skip it on other machines.
 

@@ -55,7 +55,7 @@ install_configs() {
       | xargs -0 -r sed -i "s|__HOME__|$HOME|g"
     chmod +x "$CONF"/hypr/scripts/* 2>/dev/null || true
   fi
-  log "Edit the monitor names in $CONF/hypr/hyprland.conf if yours differ (eDP-1, HDMI-A-1)."
+  log "Edit the monitor names in $CONF/hypr/hyprland.lua if yours differ (eDP-1, HDMI-A-1)."
 }
 
 install_msi() {
