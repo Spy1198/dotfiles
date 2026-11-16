@@ -10,3 +10,6 @@ config/hypr/rain-color
 *.pre-cleanup
 __pycache__/
 *.pyc
+.claude/
+*.autogen*
+*.pre-*
