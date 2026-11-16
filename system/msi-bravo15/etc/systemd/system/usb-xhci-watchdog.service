@@ -1,0 +1,16 @@
+[Unit]
+Description=Reset the AMD xHCI controller (0000:07:00.4) and Bluetooth when it dies
+After=systemd-journald.service bluetooth.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/usb-xhci-watchdog
+Restart=always
+RestartSec=5
+# It only reads the kernel log and writes to the controller's sysfs bind/unbind files.
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

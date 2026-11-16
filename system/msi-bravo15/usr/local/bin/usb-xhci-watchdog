@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# usb-xhci-watchdog: recover automatically when the AMD xHCI controller at
+# 0000:07:00.4 (Renoir/Cezanne 1022:1639) dies.
+#
+# Follows the kernel log, and on
+#   "xHCI host controller not responding, assume dead"   or   "HC died"
+# waits a few seconds, runs usb-reset (unbind/bind the controller), then
+# restarts bluetooth (the MediaTek chip hangs off this controller).
+#
+# A cooldown, counted from the END of the last recovery, keeps it from looping
+# if the controller keeps dying: matches inside the cooldown are logged and ignored.
+#
+# Runs as root from usb-xhci-watchdog.service. The variables below can be
+# overridden from the environment (the unit does not; the test run does).
+set -u
+
+PCI="${XHCI_PCI:-0000:07:00.4}"
+DELAY="${WATCHDOG_DELAY:-5}"          # seconds to wait after detection before resetting
+SETTLE="${WATCHDOG_SETTLE:-3}"        # seconds between usb-reset and restarting bluetooth
+COOLDOWN="${WATCHDOG_COOLDOWN:-120}"  # minimum seconds between recoveries
+USB_RESET="${WATCHDOG_USB_RESET:-/usr/local/bin/usb-reset}"
+BT_RESTART="${WATCHDOG_BT_RESTART:-systemctl restart bluetooth.service}"
+SOURCE="${WATCHDOG_SOURCE:-journalctl -k -f -n 0 -o cat}"
+
+pattern="xhci_hcd ${PCI}: (xHCI host controller not responding, assume dead|HC died)"
+
+log() { echo "usb-xhci-watchdog: $*"; }   # goes to the journal via the unit's stdout
+
+last_done=-1000000   # SECONDS value when the last recovery finished
+
+recover() {
+  log "detected: $1"
+  log "waiting ${DELAY}s before reset"
+  sleep "$DELAY"
+
+  log "running $USB_RESET"
+  if ! $USB_RESET; then log "usb-reset failed (rc=$?), continuing to bluetooth restart"; fi
+
+  sleep "$SETTLE"
+  log "restarting bluetooth"
+  if ! $BT_RESTART; then log "bluetooth restart failed (rc=$?)"; fi
+
+  last_done=$SECONDS
+  log "recovery finished, cooldown ${COOLDOWN}s"
+}
+
+log "watching kernel log for xHCI failures on $PCI"
+# shellcheck disable=SC2086  # SOURCE is a command line on purpose
+while IFS= read -r line; do
+  [[ $line =~ $pattern ]] || continue
+  elapsed=$(( SECONDS - last_done ))
+  if [ "$elapsed" -lt "$COOLDOWN" ]; then
+    log "ignored (cooldown, $(( COOLDOWN - elapsed ))s left): ${BASH_REMATCH[1]}"
+    continue
+  fi
+  recover "${BASH_REMATCH[1]}"
+done < <($SOURCE)
+
+# The log follower ended (journald restart, etc.): exit non-zero so systemd restarts us.
+log "log source ended"
+exit 1
