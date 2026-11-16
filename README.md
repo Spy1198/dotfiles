@@ -29,6 +29,28 @@ Existing configs are copied to `~/.dotfiles-backup/<timestamp>/` first.
 - **Wallpapers:** not included. Put `cyberpunk.png`, `macos.png`, `red.png` and `green.png` in `~/Pictures/Wallpapers/`.
 - **Hardware fixes:** `./install.sh --msi-bravo15` installs a USB controller workaround for one specific laptop. Skip it on other machines.
 
+## Switching over (hyprland.conf to hyprland.lua)
+
+Hyprland 0.56 reads `hyprland.lua`; 0.57 drops `hyprland.conf` entirely. A session that
+started on the old hyprlang manager keeps it until you log out, and until then the new
+scripts' Lua dispatch strings fail. Do it in this order:
+
+1. **Install** (from a terminal, in the running session): `./install.sh --configs`.
+   This backs up `~/.config/hypr` first. Do not run `hyprctl reload` afterwards.
+2. **Log out** of Hyprland.
+3. **Log in** again. Hyprland now finds `hyprland.lua` and uses the Lua manager.
+4. **Verify**:
+   - `hyprctl configerrors` prints nothing
+   - `hyprctl repl 'hl.version()'` answers (it errors on the old manager)
+   - `hyprctl binds | grep -c '^bind'` prints 61
+   - `~/.config/hypr/scripts/vdesk.sh next`, then `prev`, switches both monitors
+   - `~/.config/hypr/scripts/dpms.sh on` prints nothing and exits 0
+
+`scripts/dpms.sh` (used by `hypridle.conf`) tries the Lua form first and falls back to the
+legacy one, so idle lock and wake keep working on either side of the switch.
+`theme.lua` is a tracked default (cyberpunk); `theme.sh` regenerates it, and `sync.sh`
+skips it so your live theme never overwrites the default.
+
 ## Keybinds
 
 | Keys | Action |

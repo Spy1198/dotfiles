@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-PIDF=/tmp/autoclick.pid
+PIDF="${XDG_RUNTIME_DIR:-/tmp}/autoclick.pid"
 MIN=14
 MAX=16
 export YDOTOOL_SOCKET="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/.ydotool_socket"

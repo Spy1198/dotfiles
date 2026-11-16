@@ -13,4 +13,3 @@ __pycache__/
 .claude/
 *.autogen*
 *.pre-*
-config/hypr/theme.lua

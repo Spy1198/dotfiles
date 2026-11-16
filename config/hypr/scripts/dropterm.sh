@@ -8,6 +8,6 @@ if ! exists; then
     exists && break
     sleep 0.1
   done
-  hyprctl dispatch movetoworkspacesilent "special:$CLASS,class:$CLASS" >/dev/null
+  hyprctl dispatch "hl.dsp.window.move({ workspace = \"special:$CLASS\", follow = false, window = \"class:$CLASS\" })" >/dev/null
 fi
-hyprctl dispatch togglespecialworkspace "$CLASS" >/dev/null
+hyprctl dispatch "hl.dsp.workspace.toggle_special(\"$CLASS\")" >/dev/null

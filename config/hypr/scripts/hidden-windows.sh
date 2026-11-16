@@ -57,7 +57,7 @@ TARGET=$(printf '%s' "$ENTRY" | cut -f3)
 
 [ -z "$ADDR" ] && exit 0
 
-hyprctl dispatch movetoworkspacesilent "$TARGET,address:$ADDR"
+hyprctl dispatch "hl.dsp.window.move({ workspace = \"$TARGET\", follow = false, window = \"address:$ADDR\" })" >/dev/null
 
 if [ -f "$DESKTOP_STATE" ]; then
     sed -i "/^$ADDR|/d" "$DESKTOP_STATE"
@@ -67,4 +67,4 @@ if [ -f "$MIN_STATE" ]; then
     sed -i "/^$ADDR|/d" "$MIN_STATE"
 fi
 
-hyprctl dispatch focuswindow "address:$ADDR"
+hyprctl dispatch "hl.dsp.focus({ window = \"address:$ADDR\" })" >/dev/null

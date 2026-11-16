@@ -5,7 +5,7 @@ mkdir -p "$HOME/.cache"
 
 if [ -f "$STATE" ]; then
     while IFS='|' read -r addr workspace; do
-        hyprctl dispatch movetoworkspacesilent "$workspace,address:$addr"
+        hyprctl dispatch "hl.dsp.window.move({ workspace = \"$workspace\", follow = false, window = \"address:$addr\" })" >/dev/null
     done < "$STATE"
 
     rm -f "$STATE"
@@ -20,6 +20,6 @@ else
     ' > "$STATE"
 
     while IFS='|' read -r addr workspace; do
-        hyprctl dispatch movetoworkspacesilent "special:desktop,address:$addr"
+        hyprctl dispatch "hl.dsp.window.move({ workspace = \"special:desktop\", follow = false, window = \"address:$addr\" })" >/dev/null
     done < "$STATE"
 fi

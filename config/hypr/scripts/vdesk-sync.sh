@@ -3,6 +3,10 @@ LEFT="eDP-1"
 RIGHT="HDMI-A-1"
 OFFSET=10
 SOCK="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/vdesk-sync.lock"
+# 0.55+ (Lua manager): dispatch args are Lua expressions; the socket2 events are unchanged.
+fmon() { printf 'dispatch hl.dsp.focus({ monitor = "%s" })' "$1"; }
+fws()  { printf 'dispatch hl.dsp.focus({ workspace = "%s" })' "$1"; }
 
 sync() {
   sleep 0.15
@@ -17,11 +21,11 @@ sync() {
   oid=$(jq -r --arg m "$other" '.[]|select(.name==$m)|.activeWorkspace.id' <<<"$json")
   [ -z "$oid" ] && return
   [ "$oid" = "$t" ] && return
-  hyprctl --batch "dispatch focusmonitor $other ; dispatch workspace $t ; dispatch focusmonitor $focused" >/dev/null
+  hyprctl --batch "$(fmon "$other") ; $(fws "$t") ; $(fmon "$focused")" >/dev/null
 }
 
 socat -U - "UNIX-CONNECT:$SOCK" | while read -r line; do
   case "$line" in
-    workspacev2*) ( flock -n 9 && sync ) 9>/tmp/vdesk-sync.lock & ;;
+    workspacev2*) ( flock -n 9 && sync ) 9>"$LOCK" & ;;
   esac
 done

@@ -255,12 +255,12 @@ printf '%s\n' "${windows[@]}" > "$WINDOW_LIST_FILE"
 target_window="${windows[$target_index]}"
 if window_exists "$target_window"; then
     echo "Switching to window: $target_window (Class: $(get_window_class "$target_window"), Workspace: $(get_window_workspace "$target_window"))" >&2
-    hyprctl dispatch focuswindow "address:$target_window"
-    hyprctl dispatch bringactivetotop
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$target_window\" })"
+    hyprctl dispatch 'hl.dsp.window.alter_zorder({ mode = "top" })'
 fi
 
 # Visual feedback: dim inactive windows temporarily
-hyprctl keyword decoration:dim_inactive true 2>/dev/null
+hyprctl eval 'hl.config({ decoration = { dim_inactive = true } })' 2>/dev/null
 
 # Clear any existing reset timer
 [[ -f "$STATE_DIR/dim_timer" ]] && kill "$(<"$STATE_DIR/dim_timer")" 2>/dev/null || true
@@ -268,6 +268,6 @@ hyprctl keyword decoration:dim_inactive true 2>/dev/null
 # Start timer to reset dimming
 (
     sleep 1.2
-    hyprctl keyword decoration:dim_inactive false 2>/dev/null
+    hyprctl eval 'hl.config({ decoration = { dim_inactive = false } })' 2>/dev/null
 ) &
 echo $! > "$STATE_DIR/dim_timer"
