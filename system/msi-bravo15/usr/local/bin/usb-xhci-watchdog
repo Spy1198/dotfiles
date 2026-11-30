@@ -22,7 +22,7 @@ USB_RESET="${WATCHDOG_USB_RESET:-/usr/local/bin/usb-reset}"
 BT_RESTART="${WATCHDOG_BT_RESTART:-systemctl restart bluetooth.service}"
 SOURCE="${WATCHDOG_SOURCE:-journalctl -k -f -n 0 -o cat}"
 
-pattern="xhci_hcd ${PCI}: (xHCI host controller not responding, assume dead|HC died)"
+pattern="xhci_hcd 0000:07:00.[34]: (xHCI host controller not responding, assume dead|HC died)"
 
 log() { echo "usb-xhci-watchdog: $*"; }   # goes to the journal via the unit's stdout
 
