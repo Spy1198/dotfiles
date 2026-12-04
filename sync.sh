@@ -6,6 +6,15 @@ CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 command -v rsync >/dev/null || { echo "Install rsync first: sudo pacman -S rsync"; exit 1; }
 
+# The repo has moved to hyprland.lua. Until it is installed, a sync would delete it (rsync
+# --delete) and bring the old hyprlang-era scripts back.
+if [ -f "$REPO/config/hypr/hyprland.lua" ] && [ ! -f "$CONF/hypr/hyprland.lua" ]; then
+  echo "Refusing to sync: the repo has config/hypr/hyprland.lua but $CONF/hypr/hyprland.lua does not exist." >&2
+  echo "Syncing now would delete the Lua config and new scripts from the repo." >&2
+  echo "Install first (./install.sh --configs, then log out and in), then run sync.sh again." >&2
+  exit 1
+fi
+
 for dir in "$REPO"/config/*/; do
   name="$(basename "$dir")"
   if [ ! -d "$CONF/$name" ]; then
