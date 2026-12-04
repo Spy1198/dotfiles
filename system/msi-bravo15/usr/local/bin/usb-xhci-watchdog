@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# usb-xhci-watchdog: recover automatically when the AMD xHCI controller at
-# 0000:07:00.4 (Renoir/Cezanne 1022:1639) dies.
+# usb-xhci-watchdog: recover automatically when either AMD xHCI controller,
+# 0000:07:00.3 or 0000:07:00.4 (Renoir/Cezanne), dies.
 #
 # Follows the kernel log, and on
 #   "xHCI host controller not responding, assume dead"   or   "HC died"

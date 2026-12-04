@@ -1,6 +1,6 @@
 # MSI Bravo 15 (B5ED): xHCI controller dying
 
-Controller: `0000:07:00.4`, AMD Renoir/Cezanne USB 3.1 `[1022:1639]`, driver `xhci_hcd`.
+Controllers: `0000:07:00.3` and `0000:07:00.4`. The failure written up here is on `0000:07:00.4`, AMD Renoir/Cezanne USB 3.1 `[1022:1639]`, driver `xhci_hcd`.
 Machine state when this was written: BIOS `E158MAMS.108` (2023-03-29), kernel
 `7.2.11-zen1-1-zen`, `linux-lts 6.18.59` also installed, cmdline already has
 `usbcore.autosuspend=-1`, and `xhci-power.conf` keeps the controller's `power/control` at `on`.
@@ -18,7 +18,7 @@ and everything on that controller disappears: the mouse dongle, the MediaTek Blu
 ## What is automated
 
 `usb-xhci-watchdog.service` follows `journalctl -k -f`, matches the two messages above for
-this PCI address only, waits 5 s, runs `/usr/local/bin/usb-reset`, waits 3 s, then
+`07:00.3` or `07:00.4`, waits 5 s, runs `/usr/local/bin/usb-reset`, waits 3 s, then
 `systemctl restart bluetooth`. After a recovery it ignores further matches for 120 s, so a
 controller that keeps dying cannot put it in a reset loop.
 
@@ -35,7 +35,7 @@ date, the change, and whether the messages came back; a failure can take hours t
 To see how often it happens:
 
 ```
-journalctl -k --no-pager | grep -E 'xhci_hcd 0000:07:00.4: (xHCI host controller not responding|HC died)'
+journalctl -k --no-pager | grep -E 'xhci_hcd 0000:07:00.[34]: (xHCI host controller not responding|HC died)'
 journalctl -u usb-xhci-watchdog --no-pager | grep -E 'detected|ignored'
 ```
 

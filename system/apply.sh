@@ -6,9 +6,9 @@
 #
 # Nothing in here is run by Claude or by install.sh --configs. It is idempotent.
 #
-# What it does (MSI Bravo 15, xHCI controller 0000:07:00.4):
-#   1. /etc/tmpfiles.d/xhci-power.conf        keep the controller's power/control at "on"
-#   2. /usr/local/bin/usb-reset               unbind/bind the controller (Ctrl+Alt+Shift+U)
+# What it does (MSI Bravo 15, xHCI controllers 0000:07:00.3 and 0000:07:00.4):
+#   1. /etc/tmpfiles.d/xhci-power.conf        keep 07:00.4's power/control at "on"
+#   2. /usr/local/bin/usb-reset               unbind/bind every xHCI controller (Ctrl+Alt+Shift+U)
 #   3. /etc/sudoers.d/usb-reset               let your user run usb-reset without a password
 #   4. /usr/local/bin/usb-xhci-watchdog       log watcher, resets automatically
 #   5. /etc/systemd/system/usb-xhci-watchdog.service, enabled and started
