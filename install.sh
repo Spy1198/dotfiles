@@ -71,22 +71,11 @@ install_configs() {
 }
 
 install_msi() {
-  local d="$REPO/system/msi-bravo15" tmp ans
-  read -r -p "Install MSI Bravo 15 USB fixes (PCI address 0000:07:00.4)? [y/N] " ans
+  local ans
+  read -r -p "Install MSI Bravo 15 USB fixes (watchdog, reset key, tmpfiles)? [y/N] " ans
   [[ "$ans" =~ ^[Yy]$ ]] || { log "Skipped hardware fixes"; return; }
-
-  run sudo install -Dm644 "$d/etc/tmpfiles.d/xhci-power.conf" /etc/tmpfiles.d/xhci-power.conf
-  run sudo install -Dm755 "$d/usr/local/bin/usb-reset" /usr/local/bin/usb-reset
-
-  tmp="$(mktemp)"
-  sed "s|__USER__|$USER|g" "$d/etc/sudoers.d/usb-reset" > "$tmp"
-  if run sudo visudo -cf "$tmp"; then
-    run sudo install -Dm440 "$tmp" /etc/sudoers.d/usb-reset
-  else
-    log "sudoers rule failed validation, not installed"
-  fi
-  rm -f "$tmp"
-  log "Also add usbcore.autosuspend=-1 to GRUB_CMDLINE_LINUX_DEFAULT yourself, then run update-grub."
+  log "Running system/apply.sh with sudo (read it first if you have not)"
+  run sudo "$REPO/system/apply.sh"
 }
 
 for arg in "$@"; do
