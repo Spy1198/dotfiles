@@ -122,3 +122,20 @@ tooltip label { color: #d0f7ff; }
 #window.empty { background: transparent; border: none; padding: 0; margin: 0; }
 #battery.critical { color: #ff2a6d; border-color: #ff2a6d; }
 #network.disconnected { color: #ff2a6d; }
+
+
+/* pills-left start */
+#cpu, #memory {
+    padding: 0 12px;
+    margin: 4px 3px;
+    border-radius: 16px;
+    background: rgba(13, 2, 33, 0.8);
+    border: 1px solid #00f0ff;
+    color: #00f0ff;
+}
+
+#memory {
+    border-color: #ff00a0;
+    color: #ff00a0;
+}
+/* pills-left end */
