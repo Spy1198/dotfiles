@@ -1,16 +1,24 @@
 # Hyprland cyberpunk rice
 
-A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by default, with macOS, red and green themes you can switch to on the fly.
+A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by default, with macOS, red and green themes you can switch to on the fly. Written in Lua for Hyprland 0.55+, and tested on 0.56.2 and 0.57.2.
 
 ![screenshot](docs/screenshot.png)
 
 ## Features
 
-- Desktops shared across two monitors (switching one switches both)
-- Floating pill Waybar with audio, Bluetooth, battery/brightness panel and cava visualizer
+- Ten desktops shared across two monitors (switching one switches both)
+- Floating pill Waybar with CPU/memory, audio, Bluetooth, notifications, Wi-Fi, battery and a brightness/auto-lock panel
 - Theme switcher: cyberpunk, macOS, red, green (`Super+Shift+1-4`)
-- Rain overlay on the wallpaper, neon lock screen, clipboard history, screenshot editor, dropdown terminal
+- Rain overlay on the wallpaper, neon lock screen, clipboard history, screenshot editor, dropdown terminal, cava visualizer
+- Alt+Tab switcher and overview through hyprshell
 - `install.sh` with backups and a `--dry-run` mode
+- Optional watchdog for one laptop's USB controller crashes (see below)
+
+## Requirements
+
+- An Arch-based system
+- Hyprland 0.55 or newer. 0.57 dropped `hyprland.conf` entirely, so the config here is Lua only.
+- hyprshell 4.10.10 or newer (4.10.8 broke Alt+Tab on 0.57)
 
 ## Install
 
@@ -21,37 +29,37 @@ cd dotfiles
 ./install.sh --all
 ```
 
-Existing configs are copied to `~/.dotfiles-backup/<timestamp>/` first.
+Existing configs are copied to `~/.dotfiles-backup/<timestamp>/` first. The package lists in `packages/` are a starting point, so read them with `--dry-run` before you install.
+
+After `./install.sh --configs`, **log out and back in**. Don't reload Hyprland in between: a session that started before the Lua config existed can't run the new scripts.
 
 ## Before you run it
 
-- **Monitor names:** the config assumes `eDP-1` (left) and `HDMI-A-1` (right). Change them in `config/hypr/hyprland.lua` and the Waybar config.
+- **Monitors:** the config assumes `eDP-1` (left, 144 Hz) and `HDMI-A-1` (right, 120 Hz). Change the monitor lines in `config/hypr/hyprland.lua` and the names in the Waybar config.
 - **Wallpapers:** not included. Put `cyberpunk.png`, `macos.png`, `red.png` and `green.png` in `~/Pictures/Wallpapers/`.
-- **Hardware fixes:** `./install.sh --msi-bravo15` installs a USB controller workaround for one specific laptop. Skip it on other machines.
+- **Spotify:** the installer adds a plain `spotify-launcher` desktop entry to `~/.local/share/applications`, backing up any existing one first.
 
-## Switching over (hyprland.conf to hyprland.lua)
+## Coming from a hyprland.conf setup
 
-Hyprland 0.56 reads `hyprland.lua`; 0.57 drops `hyprland.conf` entirely. A session that
-started on the old hyprlang manager keeps it until you log out, and until then the new
-scripts' Lua dispatch strings fail. Do it in this order:
+Hyprland 0.56 reads `hyprland.lua`; 0.57 ignores `hyprland.conf`. Install, log out, log in, then check:
 
-1. **Install** (from a terminal, in the running session): `./install.sh --configs`.
-   This backs up `~/.config/hypr` first. Do not run `hyprctl reload` afterwards.
-   It also installs `data/applications/spotify-launcher.desktop` to `~/.local/share/applications`
-   (the old override ran `spicetify watch`, which killed Spotify ~10 s after launch); the existing file is backed up first.
-2. **Log out** of Hyprland.
-3. **Log in** again. Hyprland now finds `hyprland.lua` and uses the Lua manager.
-4. **Verify**:
-   - `hyprctl configerrors` prints nothing
-   - `hyprctl repl 'hl.version()'` answers (it errors on the old manager)
-   - `hyprctl binds | grep -c '^bind'` prints 62
-   - `~/.config/hypr/scripts/vdesk.sh next`, then `prev`, switches both monitors
-   - `~/.config/hypr/scripts/dpms.sh on` prints nothing and exits 0
+- `hyprctl version` shows the version you expect
+- `hyprctl configerrors` prints nothing
+- `hyprctl binds | grep -c '^bind'` prints about 62, plus hyprshell's own binds
+- `~/.config/hypr/scripts/vdesk.sh next` switches desktops
 
-`scripts/dpms.sh` (used by `hypridle.conf`) tries the Lua form first and falls back to the
-legacy one, so idle lock and wake keep working on either side of the switch.
-`theme.lua` is a tracked default (cyberpunk); `theme.sh` regenerates it, and `sync.sh`
-skips it so your live theme never overwrites the default.
+If the old `.conf` is still in `~/.config/hypr` and binds are missing, move it aside and log in again.
+
+## MSI Bravo 15 USB fix (optional)
+
+The AMD xHCI controllers on this laptop can die and take the mouse, keyboard and Bluetooth with them. `system/apply.sh` installs a watchdog that resets both controllers and restarts Bluetooth, plus a manual reset on `Ctrl+Alt+Shift+U`. Read the script first and preview it:
+
+```bash
+sudo ./system/apply.sh --dry-run
+sudo ./system/apply.sh
+```
+
+`system/msi-bravo15/NOTES.md` has the details. Skip this on other machines.
 
 ## Keybinds
 
@@ -60,6 +68,7 @@ skips it so your live theme never overwrites the default.
 | `Super+Q` / `Super+Return` | Terminal |
 | `Super+R` | App launcher |
 | `Super+L` | Lock screen |
+| `Alt+Tab` | Window switcher (hyprshell) |
 | `Super+1..0` | Jump to desktop |
 | `Ctrl+Alt+Left/Right` | Previous/next desktop |
 | `Ctrl+Alt+Shift+Left/Right` | Move window to previous/next desktop |
@@ -69,10 +78,15 @@ skips it so your live theme never overwrites the default.
 | `Super+Shift+G` | Game mode: turn off all but the focused monitor |
 | `Super+V` | Clipboard history |
 | `F12` | Dropdown terminal |
+| `Ctrl+Alt+Shift+U` | Reset USB controllers (MSI Bravo 15 fix only) |
+
+## Fish helper
+
+`config/fish/functions/hreload.fish` adds `hreload`: it reloads Hyprland and restarts hyprshell.
 
 ## Keeping the repo updated
 
-Run `./sync.sh` to copy your live configs back into the repo.
+Run `./sync.sh` to copy your live configs back into the repo. It refuses to run until `hyprland.lua` is installed in `~/.config/hypr`, and you should check `git status` before committing.
 
 ## License
 
