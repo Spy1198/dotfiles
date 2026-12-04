@@ -4,6 +4,15 @@ A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by def
 
 ![screenshot](docs/screenshot.png)
 
+## Themes
+
+Switch with `Super+Shift+1-4`.
+
+| | |
+| :---: | :---: |
+| ![cyberpunk theme](docs/themes/cyberpunk.png)<br>**Cyberpunk** (default): neon cyan and magenta over a rainy city. | ![macos theme](docs/themes/macos.png)<br>**macOS**: light teal panels over flowing waves, no rain. |
+| ![red theme](docs/themes/red.png)<br>**Red**: crimson and orange over low-poly mountains. | ![green theme](docs/themes/green.png)<br>**Green**: green and lime over a night-time lakeside. |
+
 ## Features
 
 - Ten desktops shared across two monitors (switching one switches both)
@@ -58,6 +67,8 @@ The AMD xHCI controllers on this laptop can die and take the mouse, keyboard and
 sudo ./system/apply.sh --dry-run
 sudo ./system/apply.sh
 ```
+
+`./install.sh --msi-bravo15` asks for confirmation and runs `system/apply.sh`.
 
 `system/msi-bravo15/NOTES.md` has the details. Skip this on other machines.
 
