@@ -105,11 +105,12 @@ end
 hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
     hl.exec_cmd("hyprshell run")
     hl.exec_cmd(scripts .. "/vdesk-sync.sh")
     hl.exec_cmd("env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 " .. scripts .. "/rain.py")
-    hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+    -- swaync is started only through its systemd unit (D-Bus activation uses the same unit), so
+    -- there is never a second copy. The unit needs WAYLAND_DISPLAY, so import first, then start.
+    hl.exec_cmd("dbus-update-activation-environment --systemd --all; systemctl --user start swaync.service")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
     hl.exec_cmd("sleep 2 && " .. scripts .. "/theme.sh restore")
