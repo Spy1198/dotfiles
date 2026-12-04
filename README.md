@@ -44,7 +44,7 @@ scripts' Lua dispatch strings fail. Do it in this order:
 4. **Verify**:
    - `hyprctl configerrors` prints nothing
    - `hyprctl repl 'hl.version()'` answers (it errors on the old manager)
-   - `hyprctl binds | grep -c '^bind'` prints 61
+   - `hyprctl binds | grep -c '^bind'` prints 62
    - `~/.config/hypr/scripts/vdesk.sh next`, then `prev`, switches both monitors
    - `~/.config/hypr/scripts/dpms.sh on` prints nothing and exits 0
 
@@ -66,6 +66,7 @@ skips it so your live theme never overwrites the default.
 | `Super+Shift+Left/Right` | Move window to the other monitor |
 | `Super+Shift+1-4` | Switch theme |
 | `Super+Shift+S` | Screenshot with editor |
+| `Super+Shift+G` | Game mode: turn off all but the focused monitor |
 | `Super+V` | Clipboard history |
 | `F12` | Dropdown terminal |
 

@@ -72,6 +72,10 @@ hl.config({
     misc = {
         focus_on_activate = true,
     },
+
+    cursor = {
+        no_hardware_cursors = true,
+    },
 })
 
 hl.curve("cyber", { type = "bezier", points = { {0.16, 1}, {0.3, 1} } })
@@ -105,7 +109,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprshell run")
     hl.exec_cmd(scripts .. "/vdesk-sync.sh")
     hl.exec_cmd("env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 " .. scripts .. "/rain.py")
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
     hl.exec_cmd("sleep 2 && " .. scripts .. "/theme.sh restore")
@@ -135,6 +139,9 @@ hl.bind("CTRL + ALT + SHIFT + U", hl.dsp.exec_cmd("sudo -n /usr/local/bin/usb-re
 hl.bind(mainMod .. " + D",         hl.dsp.exec_cmd(scripts .. "/show-desktop.sh"))
 hl.bind(mainMod .. " + H",         hl.dsp.exec_cmd(scripts .. "/minimize-window.sh"))
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd(scripts .. "/hidden-windows.sh"))
+
+-- Game mode: only the focused monitor stays on; press again to restore
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(scripts .. "/gamemode-toggle.sh"))
 
 -- Screenshots
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh"))
