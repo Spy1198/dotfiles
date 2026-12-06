@@ -4,8 +4,10 @@ Colours come from the active theme (~/.config/themes/.current + <name>.sh) every
 opens, so a panel is always in the current theme and nothing here needs a sed pass.
 Import with:  sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 """
+import json
 import os
 import re
+import subprocess
 import time
 import gi
 
@@ -96,6 +98,10 @@ button.pill {{
 button.pill label {{ color: #{c['A1']}; font-weight: 800; font-size: 12px; }}
 button.pill:hover {{ background: #{c['A1']}; }}
 button.pill:hover label {{ color: #{on}; }}
+button.pill.dim {{ background: transparent; border-color: rgba({rgb(c['FG'])}, 0.16); }}
+button.pill.dim label {{ color: #{c['MUTED']}; }}
+button.pill.dim:hover {{ background: rgba({rgb(c['A1'])}, 0.16); }}
+button.pill.dim:hover label {{ color: #{c['A1']}; }}
 button.danger {{ background: rgba({rgb(c['ERR'])}, 0.12); border-color: rgba({rgb(c['ERR'])}, 0.45); }}
 button.danger label {{ color: #{c['ERR']}; }}
 button.danger:hover {{ background: #{c['ERR']}; }}
@@ -111,7 +117,7 @@ switch:checked {{ background: linear-gradient(90deg, #{c['A1']}, #{c['A2']}); }}
 switch slider {{ background: #{c['FG']}; border-radius: 99px; min-width: 20px; min-height: 20px; margin: 3px; border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }}
 scale trough {{ min-height: 6px; background: rgba({rgb(c['FG'])}, 0.16); border-radius: 99px; border: none; }}
 scale highlight {{ background: linear-gradient(90deg, #{c['A1']}, #{c['A2']}); border-radius: 99px; border: none; }}
-scale slider {{ min-width: 16px; min-height: 16px; margin: -6px; background: #{c['FG']}; border-radius: 99px; border: none; box-shadow: 0 0 0 3px rgba({rgb(c['A1'])}, 0.40); }}
+scale slider {{ min-width: 16px; min-height: 16px; margin: -5px 0; background: #{c['FG']}; border-radius: 99px; border: none; box-shadow: 0 0 0 3px rgba({rgb(c['A1'])}, 0.40); }}
 scale.muted highlight {{ background: rgba({rgb(c['MUTED'])}, 0.7); }}
 entry {{
   background: rgba({rgb(c['BG2'])}, 0.9); color: #{c['FG']}; border: 1px solid rgba({rgb(c['A1'])}, 0.4);
@@ -251,13 +257,40 @@ class Panel(Gtk.Application):
         win.add_controller(keys)
         win.connect("close-request", self._closing)
         GLib.timeout_add(900, self._arm)
+        self._last = None
+        GLib.timeout_add(120, self._watch)
         win.present()
 
+    def _watch(self):
+        """Hyprland keeps a floating window's centre when it grows, which pushes it up off the
+        screen. Whenever our size changes, pin the top-right corner under the bar again."""
+        if self.win is None:
+            return False
+        size = (self.win.get_width(), self.win.get_height())
+        if size != self._last and size[0] > 1:
+            self._last = size
+            self.place(size[0])
+        return True
+
+    def place(self, width):
+        try:
+            mons = json.loads(subprocess.run(["hyprctl", "-j", "monitors"], capture_output=True, text=True, timeout=1).stdout)
+            m = next((m for m in mons if m.get("focused")), mons[0])
+            x = int(m["x"] + m["width"] / m["scale"] - width + 6)
+            y = int(m["y"] + 30)
+            subprocess.run(["hyprctl", "dispatch", f'hl.dsp.window.move({{ x = {x}, y = {y}, window = "class:{self.app_id}" }})'],
+                           capture_output=True, timeout=1)
+        except Exception:
+            pass
+
     def _arm(self):
+        if self.win is None:
+            return False
         self.win.connect("notify::is-active", lambda w, p: None if w.is_active() else w.close())
         return False
 
     def _closing(self, *_):
+        self.win = None
         try:
             open(self._stamp, "w").write(str(time.time()))
         except OSError:

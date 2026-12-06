@@ -1,120 +1,120 @@
 #!/usr/bin/env python3
+"""Power popup: battery, brightness, power profile, auto-lock."""
 import glob
+import os
 import subprocess
-import gi
-gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gdk, GLib
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import panelkit as pk  # noqa: E402
+from panelkit import GLib, Gtk  # noqa: E402
+
 
 def run(*args):
-    return subprocess.run(args, capture_output=True, text=True).stdout.strip()
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=2).stdout.strip()
+    except Exception:
+        return ""
 
-def get_brightness():
+
+def read(path):
+    try:
+        return open(path).read().strip()
+    except OSError:
+        return ""
+
+
+def battery():
+    for d in glob.glob("/sys/class/power_supply/BAT*"):
+        cap = read(d + "/capacity")
+        if cap:
+            return int(cap), read(d + "/status")
+    return None, ""
+
+
+def brightness():
     try:
         return int(run("brightnessctl", "-m").split(",")[3].rstrip("%"))
     except Exception:
         return 50
 
-def get_battery():
-    for p in glob.glob("/sys/class/power_supply/BAT*/capacity"):
-        try:
-            return int(open(p).read().strip())
-        except Exception:
-            pass
-    return None
 
 def idle_running():
     return subprocess.run(["pgrep", "-x", "hypridle"], capture_output=True).returncode == 0
 
-CSS = """
-window { background: #0d0221; border: 2px solid #00f0ff; border-radius: 14px; }
-label { color: #00f0ff; font-family: "JetBrainsMono Nerd Font"; font-size: 14px; }
-label.title { color: #ff00a0; font-size: 16px; font-weight: bold; }
-scale trough { background: #1a0b3d; min-height: 8px; border-radius: 6px; }
-scale highlight { background: #ff00a0; border-radius: 6px; }
-scale slider { background: #00f0ff; min-width: 18px; min-height: 18px; border-radius: 9px; }
-scale value { color: #00f0ff; }
-switch { background: #1a0b3d; border: 1px solid #00f0ff; }
-switch:checked { background: #ff00a0; }
-switch slider { background: #00f0ff; }
-"""
 
-class Panel(Gtk.Application):
-    def __init__(self):
-        super().__init__(application_id="local.powerpanel")
+PROFILES = (("power-saver", "Saver"), ("balanced", "Balanced"), ("performance", "Performance"))
+
+
+class PowerPanel(pk.Panel):
+    app_id = "local.powerpanel"
+    width = 340
+
+    def build(self, card):
         self.pending = None
+        cap, status = battery()
+        card.append(pk.header("Power", "" if cap is None else f"Battery {cap}% · {status.lower()}"))
 
-    def do_activate(self):
-        win = Gtk.ApplicationWindow(application=self)
-        win.set_title("Power")
-        win.set_decorated(False)
-        win.set_resizable(False)
-        win.set_default_size(340, -1)
-
-        css = Gtk.CssProvider()
-        css.load_from_string(CSS)
-        Gtk.StyleContext.add_provider_for_display(
-            Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        for side in ("top", "bottom", "start", "end"):
-            getattr(box, "set_margin_" + side)(20)
-
-        bat = get_battery()
-        title = Gtk.Label(label="Power" if bat is None else f"Battery {bat}%", xalign=0)
-        title.add_css_class("title")
-        box.append(title)
-
-        box.append(Gtk.Label(label="Brightness", xalign=0))
+        card.append(pk.section("Display"))
+        row = Gtk.Box(spacing=10)
+        row.add_css_class("row")
+        row.append(pk.make_avatar("bright"))
         scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
-        scale.set_value(get_brightness())
-        scale.set_draw_value(True)
-        scale.set_value_pos(Gtk.PositionType.RIGHT)
+        scale.set_draw_value(False)
         scale.set_hexpand(True)
+        scale.set_valign(Gtk.Align.CENTER)
+        scale.set_value(brightness())
+        self.pct = pk.label("%d%%" % scale.get_value(), "subtle", xalign=1.0)
+        self.pct.set_size_request(38, -1)
         scale.connect("value-changed", self.on_brightness)
-        box.append(scale)
+        row.append(scale)
+        row.append(self.pct)
+        card.append(row)
 
-        row = Gtk.Box(spacing=12)
-        lbl = Gtk.Label(label="Auto-lock", xalign=0)
-        lbl.set_hexpand(True)
-        sw = Gtk.Switch()
-        sw.set_active(idle_running())
-        sw.set_valign(Gtk.Align.CENTER)
-        sw.connect("notify::active", self.on_autolock)
-        row.append(lbl)
-        row.append(sw)
-        box.append(row)
+        if run("powerprofilesctl", "get"):
+            card.append(pk.section("Power profile"))
+            box = Gtk.Box(spacing=8, homogeneous=True)
+            box.add_css_class("row")
+            self.profile_btns = {}
+            current = run("powerprofilesctl", "get")
+            for key, text in PROFILES:
+                b = pk.pill(text)
+                b.connect("clicked", lambda _b, k=key: self.set_profile(k))
+                self.profile_btns[key] = b
+                box.append(b)
+            card.append(box)
+            self.mark_profile(current)
 
-        win.set_child(box)
+        card.append(pk.section("Session"))
+        row = pk.Row("plug", "Auto-lock", "Lock and dim when idle")
+        row.extra.append(pk.switch(idle_running(), self.on_autolock))
+        card.append(row)
 
-        keys = Gtk.EventControllerKey()
-        keys.connect("key-pressed", lambda c, k, kc, m: win.close() if k == Gdk.KEY_Escape else None)
-        win.add_controller(keys)
+    def mark_profile(self, current):
+        for k, b in self.profile_btns.items():
+            (b.remove_css_class if k == current else b.add_css_class)("dim")
 
-        # close when clicking away, but only after the window has had time to get focus
-        def arm():
-            win.connect("notify::is-active", lambda w, p: None if w.is_active() else w.close())
-            return False
-        GLib.timeout_add(700, arm)
-
-        win.present()
+    def set_profile(self, key):
+        pk.run_async(["powerprofilesctl", "set", key], lambda *_: self.mark_profile(key))
 
     def on_brightness(self, scale):
+        value = int(scale.get_value())
+        self.pct.set_text("%d%%" % value)
         if self.pending:
             GLib.source_remove(self.pending)
-        value = int(scale.get_value())
+
         def apply():
-            subprocess.Popen(["brightnessctl", "-n", "set", f"{value}%"],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            pk.run_async(["brightnessctl", "-n", "set", f"{value}%"])
             self.pending = None
             return False
         self.pending = GLib.timeout_add(60, apply)
 
-    def on_autolock(self, sw, _param):
-        if sw.get_active():
+    def on_autolock(self, active):
+        if active:
             if not idle_running():
-                subprocess.Popen(["hypridle"], start_new_session=True,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(["hypridle"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:
             subprocess.run(["pkill", "-x", "hypridle"])
 
-Panel().run()
+
+PowerPanel().run()

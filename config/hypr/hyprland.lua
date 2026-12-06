@@ -222,7 +222,7 @@ for _, cls in ipairs({ "local.btpanel", "local.audiopanel", "local.netpanel", "l
     hl.window_rule({
         match = { class = cls },
         float = true,
-        move  = "(monitor_w-window_w-6) 30",
+        move  = "(monitor_w-window_w+6) 30",
         no_shadow = true,
         no_blur = true,
         border_size = 0,
