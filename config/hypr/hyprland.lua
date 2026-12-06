@@ -154,8 +154,8 @@ hl.bind("Z", hl.dsp.exec_cmd(scripts .. "/autoclick.sh"), { non_consuming = true
 -- Theme switcher
 hl.bind(mainMod .. " + SHIFT + 1", hl.dsp.exec_cmd(scripts .. "/theme.sh cyberpunk"))
 hl.bind(mainMod .. " + SHIFT + 2", hl.dsp.exec_cmd(scripts .. "/theme.sh macos"))
-hl.bind(mainMod .. " + SHIFT + 3", hl.dsp.exec_cmd(scripts .. "/theme.sh red"))
-hl.bind(mainMod .. " + SHIFT + 4", hl.dsp.exec_cmd(scripts .. "/theme.sh green"))
+hl.bind(mainMod .. " + SHIFT + 3", hl.dsp.exec_cmd(scripts .. "/theme.sh crimson"))
+hl.bind(mainMod .. " + SHIFT + 4", hl.dsp.exec_cmd(scripts .. "/theme.sh matrix"))
 hl.bind(mainMod .. " + SHIFT + 5", hl.dsp.exec_cmd(scripts .. "/theme.sh catppuccin"))
 hl.bind(mainMod .. " + SHIFT + 6", hl.dsp.exec_cmd(scripts .. "/theme.sh synthwave"))
 hl.bind(mainMod .. " + SHIFT + 7", hl.dsp.exec_cmd(scripts .. "/theme.sh nord"))

@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# usage: theme.sh cyberpunk|macos|red|green   or   theme.sh restore
+# usage: theme.sh cyberpunk|macos|crimson|matrix|catppuccin|synthwave|nord|amber|ocean|sakura   or   theme.sh restore
 T="$HOME/.config/themes"
 STATE="$T/.current"
 mkdir -p "$T/backup"
 [ -f "$STATE" ] || echo cyberpunk > "$STATE"
-cur=$(cat "$STATE")
+# red and green were renamed to crimson and matrix; keep the old names working
+canon() { case "$1" in red) echo crimson ;; green) echo matrix ;; *) echo "$1" ;; esac; }
+cur=$(canon "$(cat "$STATE")")
+[ "$cur" = "$(cat "$STATE")" ] || echo "$cur" > "$STATE"
 
 mode=switch
-if [ "$1" = restore ]; then mode=restore; name=$cur; else name=$1; fi
+if [ "$1" = restore ]; then mode=restore; name=$cur; else name=$(canon "$1"); fi
 [ -f "$T/$name.sh" ] || { notify-send "Theme" "Unknown theme: $name"; exit 1; }
 
 ROLES=(BG BG2 FG A1 A2 A3 A4 ERR MUTED)

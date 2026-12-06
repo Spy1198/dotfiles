@@ -11,10 +11,12 @@ Switch with `Super+Shift+1-9` and `Super+Shift+0`. Each theme is one palette fil
 | | |
 | :---: | :---: |
 | ![cyberpunk theme](docs/themes/cyberpunk.png)<br>**Cyberpunk** (default): neon cyan and magenta over a rainy city. | ![macos theme](docs/themes/macos.png)<br>**macOS**: a light, translucent menu bar over soft ribbons, no overlay. |
-| ![red theme](docs/themes/red.png)<br>**Red**: crimson and orange over low-poly mountains. | ![green theme](docs/themes/green.png)<br>**Green**: green and lime over a night-time lakeside. |
+| ![crimson theme](docs/themes/crimson.png)<br>**Crimson**: crimson and orange over low-poly mountains. | ![matrix theme](docs/themes/matrix.png)<br>**Matrix**: green and lime over a night-time lakeside. |
 | ![catppuccin theme](docs/themes/catppuccin.png)<br>**Catppuccin**: soft mauve and pink. | ![synthwave theme](docs/themes/synthwave.png)<br>**Synthwave**: outrun sun, skyline and grid. |
 | ![nord theme](docs/themes/nord.png)<br>**Nord**: ice blue. | ![amber theme](docs/themes/amber.png)<br>**Amber**: a phosphor terminal. |
 | ![ocean theme](docs/themes/ocean.png)<br>**Ocean**: deep water. | ![sakura theme](docs/themes/sakura.png)<br>**Sakura**: a blossom branch under the moon. |
+
+Switch with `Super+Shift+1-9` and `Super+Shift+0`. The wallpapers for the six newer themes are drawn by `config/hypr/scripts/backdrop.py` the first time you switch to them.
 
 Every theme also has its own Waybar (position, arrangement, wording and look; `BAR=` in the theme file, layouts in `barcfg.py`, styles in `theme-gen.py`) and its own wallpaper overlay (`FX=`). The bar shows the current desktop number and changes only when you change theme:
 
@@ -22,8 +24,8 @@ Every theme also has its own Waybar (position, arrangement, wording and look; `B
 | --- | --- | --- |
 | Cyberpunk | floating neon pills | rain |
 | macOS | translucent menu bar | none |
-| Red | slabs with a thick accent edge | rising embers |
-| Green | square boxes, bar at the bottom | falling code |
+| Crimson | slabs with a thick accent edge | rising embers |
+| Matrix | square boxes, bar at the bottom | falling code |
 | Catppuccin | filled pastel pills | fireflies |
 | Synthwave | glowing outlines | twinkling stars and shooting stars |
 | Nord | flat strip with underlines | snow |
@@ -72,7 +74,7 @@ After `./install.sh --configs`, **log out and back in**. Don't reload Hyprland i
 ## Before you run it
 
 - **Monitors:** the config assumes `eDP-1` (left, 144 Hz) and `HDMI-A-1` (right, 120 Hz). Change the monitor lines in `config/hypr/hyprland.lua` and the names in the Waybar config.
-- **Wallpapers:** the photos are not included. Put `cyberpunk.png`, `red.png` and `green.png` in `~/Pictures/Wallpapers/`; the other themes, macOS included, are drawn by `backdrop.py` when you first switch to them, and any wallpaper that is missing falls back to a generated backdrop.
+- **Wallpapers:** the photos are not included. Put `cyberpunk.png`, `red.png` (used by Crimson) and `green.png` (used by Matrix) in `~/Pictures/Wallpapers/`; the other themes, macOS included, are drawn by `backdrop.py` when you first switch to them, and any wallpaper that is missing falls back to a generated backdrop.
 - **Spotify:** the installer adds a plain `spotify-launcher` desktop entry to `~/.local/share/applications`, backing up any existing one first. The launcher clears a stale profile lock, and no remote debugging port is opened.
 
 ## Coming from a hyprland.conf setup

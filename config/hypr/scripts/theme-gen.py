@@ -87,10 +87,10 @@ elif BAR == "menubar":      # macOS menu bar: one translucent strip, no boxes
     WIN = f"background: {ra('ffffff', 0.74)}; border-bottom: 1px solid {ra('000000', 0.10)};"
     MOD = "background: transparent; color: {c}; border: none; border-radius: 6px; padding: 1px 10px; margin: 2px 1px;"
     EXTRA = f"#clock {{ font-weight: bold; }}\n#custom-desk {{ font-weight: bold; background: {ra(P['A1'], 0.16)}; }}\n"
-elif BAR == "slab":         # red: blocky slabs with a thick accent edge
+elif BAR == "slab":         # crimson: blocky slabs with a thick accent edge
     MOD = f"background: {ra(pill, 0.95)}; color: {{c}}; border: none; border-left: 4px solid {{c}}; border-radius: 3px; padding: 4px 14px 4px 12px; margin: 0 5px;"
     EXTRA = f"#custom-desk {{ background: {col('A1')}; color: #{BGC}; border-left-color: {col('A3')}; font-weight: bold; }}\n#clock {{ font-size: 15px; font-weight: bold; }}\n"
-elif BAR == "terminal":     # green: a tmux-style status line, key:value text, inverted session label
+elif BAR == "terminal":     # matrix: a tmux-style status line, key:value text, inverted session label
     WIN = f"background: #{pill}; border-top: 1px solid {col('A1')};"
     MOD = "background: transparent; color: {c}; border: none; border-radius: 0; padding: 0 12px; margin: 0;"
     EXTRA = f"#custom-desk {{ background: {col('A1')}; color: #{BGC}; font-weight: bold; padding: 0 14px; }}\n#clock {{ font-weight: bold; }}\n"
