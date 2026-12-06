@@ -204,7 +204,6 @@ local popups = {
     { "popup-audio",     800, 500 },
     { "popup-bt",        700, 450 },
     { "popup-net",       700, 450 },
-    { "local.powerpanel", 340, 190 },
     { "popup-cava",      900, 400 },
     { "dropterm",       1200, 500 },
     { "com.gabm.satty",  900, 600 },
@@ -215,6 +214,19 @@ for _, p in ipairs(popups) do
         float  = true,
         size   = { p[2], p[3] },
         center = true,
+    })
+end
+
+-- Popup panels (scripts/btpanel.py etc.): they size themselves and drop down under the bar, top right
+for _, cls in ipairs({ "local.btpanel", "local.audiopanel", "local.netpanel", "local.powerpanel" }) do
+    hl.window_rule({
+        match = { class = cls },
+        float = true,
+        move  = "(monitor_w-window_w-6) 30",
+        no_shadow = true,
+        no_blur = true,
+        border_size = 0,
+        rounding = 0,
     })
 end
 
