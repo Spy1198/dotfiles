@@ -1,23 +1,32 @@
 # Hyprland cyberpunk rice
 
-A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by default, with macOS, red and green themes you can switch to on the fly. Written in Lua for Hyprland 0.55+, and tested on 0.56.2 and 0.57.2.
+A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by default, with eight themes you can switch to on the fly. Written in Lua for Hyprland 0.55+, and tested on 0.56.2 and 0.57.2.
 
 ![screenshot](docs/screenshot.png)
 
 ## Themes
 
-Switch with `Super+Shift+1-4`.
+Switch with `Super+Shift+1-8`. Each theme is one palette file in `config/themes/`; the Waybar, rofi, notification centre, popups, terminal and wallpaper all follow it.
 
 | | |
 | :---: | :---: |
 | ![cyberpunk theme](docs/themes/cyberpunk.png)<br>**Cyberpunk** (default): neon cyan and magenta over a rainy city. | ![macos theme](docs/themes/macos.png)<br>**macOS**: light teal panels over flowing waves, no rain. |
 | ![red theme](docs/themes/red.png)<br>**Red**: crimson and orange over low-poly mountains. | ![green theme](docs/themes/green.png)<br>**Green**: green and lime over a night-time lakeside. |
 
+Four more (`Super+Shift+5-8`): **Catppuccin** (soft mauve and pink), **Synthwave** (pink sun over a cyan grid), **Nord** (ice blue) and **Amber** (a phosphor terminal). Their wallpapers are drawn by `config/hypr/scripts/backdrop.py` the first time you switch to them.
+
+### Per-desktop looks
+
+Desktops 1-4 keep the theme wallpaper and the normal Waybar. Desktops 5-10 each get their own generated backdrop (neon horizon, constellation, topographic lines, circuit traces, aurora, low-poly mosaic, all drawn in the active palette) and a differently arranged Waybar: some at the bottom, some with the modules moved around. `desklook.py` follows the focused desktop and swaps both.
+
 ## Features
 
 - Ten desktops shared across two monitors (switching one switches both)
-- Floating pill Waybar with CPU/memory, audio, Bluetooth, notifications, Wi-Fi, battery and a brightness/auto-lock panel
-- Theme switcher: cyberpunk, macOS, red, green (`Super+Shift+1-4`)
+- Floating pill Waybar with CPU/memory, audio, Bluetooth, notifications, Wi-Fi and battery
+- Themed GTK4 popups for Bluetooth, Sound, Wi-Fi and Power, opened from the bar (`config/hypr/scripts/panelkit.py` holds the shared style)
+- Palette-driven rofi launcher and notification centre
+- Theme switcher with eight themes (`Super+Shift+1-8`)
+- A different backdrop and bar layout on each of desktops 5-10
 - Rain overlay on the wallpaper, neon lock screen, clipboard history, screenshot editor, dropdown terminal, cava visualizer
 - Alt+Tab switcher and overview through hyprshell
 - `install.sh` with backups and a `--dry-run` mode
@@ -84,7 +93,7 @@ sudo ./system/apply.sh
 | `Ctrl+Alt+Left/Right` | Previous/next desktop |
 | `Ctrl+Alt+Shift+Left/Right` | Move window to previous/next desktop |
 | `Super+Shift+Left/Right` | Move window to the other monitor |
-| `Super+Shift+1-4` | Switch theme |
+| `Super+Shift+1-8` | Switch theme |
 | `Super+Shift+S` | Screenshot with editor |
 | `Super+Shift+G` | Game mode: turn off all but the focused monitor |
 | `Super+V` | Clipboard history |

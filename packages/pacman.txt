@@ -41,3 +41,6 @@ python-cairo
 gtk4
 gtk4-layer-shell
 xdg-desktop-portal-hyprland
+python-numpy
+python-pillow
+power-profiles-daemon
