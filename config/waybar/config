@@ -47,7 +47,7 @@
         "format-off": "󰂲 off",
         "format-disabled": "󰂲 off",
         "tooltip-format": "{controller_alias} - {num_connections} connected",
-        "on-click": "alacritty --config-file ~/.config/alacritty/neon-popup.toml --class popup-bt -e bluetui",
+        "on-click": "$HOME/.config/hypr/scripts/btpanel.py",
         "on-click-right": "bluetoothctl power toggle"
     },
     "custom/notifications": {
@@ -69,7 +69,7 @@
         "format-source": "󰍬 {volume}%",
         "format-source-muted": "󰍭 muted",
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-        "on-click-right": "alacritty --config-file ~/.config/alacritty/neon-popup.toml --class popup-audio -e wiremix",
+        "on-click-right": "$HOME/.config/hypr/scripts/audiopanel.py",
         "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%+",
         "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
         "tooltip-format": "Mic: scroll = volume, click = mute, right-click = mixer"
@@ -81,7 +81,7 @@
     },
     "pulseaudio": {
         "scroll-step": 5,
-        "on-click": "alacritty --config-file ~/.config/alacritty/neon-popup.toml --class popup-audio -e wiremix --tab output",
+        "on-click": "$HOME/.config/hypr/scripts/audiopanel.py",
         "format": "{icon}  {volume}%",
         "format-muted": "󰝟  Muted",
         "format-icons": {
@@ -93,7 +93,7 @@
         }
     },
     "network": {
-        "on-click": "alacritty --config-file ~/.config/alacritty/neon-popup.toml --class popup-net -e $HOME/.config/hypr/scripts/nmtui-neon.sh",
+        "on-click": "$HOME/.config/hypr/scripts/netpanel.py",
         "format-wifi": "󰤨  {signalStrength}%",
         "format-ethernet": "󰈀  Connected",
         "format-disconnected": "󰤭  Offline"

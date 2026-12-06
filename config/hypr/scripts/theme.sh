@@ -109,13 +109,13 @@ if [ "$mode" = switch ]; then
   hyprctl reload >/dev/null
   pkill -USR1 -x kitty
   swaync-client -rs >/dev/null 2>&1
-  pkill -x waybar; sleep 0.3; setsid waybar >/dev/null 2>&1 &
+  pkill -x waybar; sleep 0.3; setsid "$HOME/.config/hypr/scripts/waybar-run.sh" >/dev/null 2>&1 &
   ~/.config/hypr/scripts/theme-extras.sh "$name"
   notify-send -t 1500 "Theme" "$name"
 fi
 
 # desktop 5-10 backdrops for this theme, drawn in the background (cached)
-(python3 "$HOME/.config/hypr/scripts/backdrop.py" desk-all "$name" >/dev/null 2>&1 &)
+(python3 "$HOME/.config/hypr/scripts/backdrop.py" desk-all "$name" >/dev/null 2>&1; python3 "$HOME/.config/hypr/scripts/desklook.py" apply >/dev/null 2>&1) &
 
 "$HOME/.config/hypr/scripts/apps-theme.sh" "$name" >/dev/null 2>&1
 python3 "$HOME/.config/hypr/scripts/apps-extra.py" "$name" >/dev/null 2>&1

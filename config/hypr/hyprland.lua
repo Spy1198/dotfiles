@@ -104,9 +104,10 @@ end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("waybar")
+    hl.exec_cmd(scripts .. "/waybar-run.sh")
     hl.exec_cmd("hyprshell run")
     hl.exec_cmd(scripts .. "/vdesk-sync.sh")
+    hl.exec_cmd(scripts .. "/desklook.py")
     hl.exec_cmd("env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 " .. scripts .. "/rain.py")
     -- swaync is started only through its systemd unit (D-Bus activation uses the same unit), so
     -- there is never a second copy. The unit needs WAYLAND_DISPLAY, so import first, then start.
