@@ -117,8 +117,9 @@ if [ "$mode" = switch ]; then
   notify-send -t 1500 "Theme" "$name"
 fi
 
-# desktop 5-10 backdrops for this theme, drawn in the background (cached)
-(python3 "$HOME/.config/hypr/scripts/backdrop.py" desk-all "$name" >/dev/null 2>&1; python3 "$HOME/.config/hypr/scripts/desklook.py" apply >/dev/null 2>&1) &
+# alternative backdrops for Ctrl+Alt+Up/Down, drawn in the background (cached); the theme's own wallpaper is current
+python3 "$HOME/.config/hypr/scripts/wallpaper.py" sync >/dev/null 2>&1
+(python3 "$HOME/.config/hypr/scripts/backdrop.py" desk-all "$name" >/dev/null 2>&1 &)
 
 "$HOME/.config/hypr/scripts/apps-theme.sh" "$name" >/dev/null 2>&1
 python3 "$HOME/.config/hypr/scripts/apps-extra.py" "$name" >/dev/null 2>&1

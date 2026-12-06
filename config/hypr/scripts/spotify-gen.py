@@ -37,4 +37,9 @@ watching = subprocess.run(["pgrep", "-f", "spicetify watch"], capture_output=Tru
 if not watching:
     subprocess.Popen([f"{H}/.spicetify/spicetify", "apply", "-n"], start_new_session=True,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+# live: recolour an open Spotify through its debug port (best effort)
+import re as _re
+cols = [f"{k.strip()}={v.strip()}" for k, v in (l.split("=", 1) for l in ini.splitlines() if "=" in l)]
+live = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.realpath(__file__)), "spotify-inject.py"), *cols],
+                      capture_output=True, text=True).stdout.strip()
 print("spotify ok", name, "(live)" if watching else "(applied, restart Spotify)")

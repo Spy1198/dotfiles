@@ -15,7 +15,7 @@ Switch with `Super+Shift+1-9` and `Super+Shift+0`. Each theme is one palette fil
 
 Six more (`Super+Shift+5-9, 0`): **Catppuccin** (soft mauve and pink), **Synthwave** (outrun sun, skyline and grid), **Nord** (ice blue), **Amber** (a phosphor terminal), **Ocean** (deep water) and **Sakura** (a blossom branch under the moon). Their wallpapers are drawn by `config/hypr/scripts/backdrop.py` the first time you switch to them.
 
-Every theme also has its own Waybar design and layout (`BAR=` in the theme file) and its own wallpaper overlay (`FX=`):
+Every theme also has its own Waybar (position, arrangement, wording and look; `BAR=` in the theme file, layouts in `barcfg.py`, styles in `theme-gen.py`) and its own wallpaper overlay (`FX=`). The bar shows the current desktop number and changes only when you change theme:
 
 | Theme | Bar | Overlay |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ Every theme also has its own Waybar design and layout (`BAR=` in the theme file)
 | Ocean | translucent bubbles in a bottom dock | rising bubbles |
 | Sakura | roomy rounded pills | drifting petals |
 
-### Per-desktop looks
+### Wallpapers
 
-Desktops 1-4 keep the theme wallpaper and the normal Waybar. Desktops 5-10 each get their own generated backdrop (neon horizon, constellation, topographic lines, circuit traces, aurora, low-poly mosaic, all drawn in the active palette) and a differently arranged Waybar: some at the bottom, some with the modules moved around. `desklook.py` follows the focused desktop and swaps both.
+`Ctrl+Alt+Up` / `Ctrl+Alt+Down` step through the active theme's wallpaper and six generated backdrops (neon horizon, constellation, topographic lines, circuit traces, aurora, low-poly mosaic, all drawn in the active palette). `Ctrl+Alt+W` goes back to the theme's own wallpaper. Switching desktops never changes the wallpaper or the bar.
 
 ## Features
 
@@ -41,7 +41,7 @@ Desktops 1-4 keep the theme wallpaper and the normal Waybar. Desktops 5-10 each 
 - Themed GTK4 popups for Bluetooth, Sound, Wi-Fi and Power, opened from the bar (`config/hypr/scripts/panelkit.py` holds the shared style)
 - Palette-driven rofi launcher and notification centre
 - Theme switcher with ten themes (`Super+Shift+1-8`)
-- A different backdrop and bar layout on each of desktops 5-10
+- Cycle through generated backdrops with `Ctrl+Alt+Up/Down`, reset with `Ctrl+Alt+W`
 - Rain overlay on the wallpaper, neon lock screen, clipboard history, screenshot editor, dropdown terminal, cava visualizer
 - Alt+Tab switcher and overview through hyprshell
 - `install.sh` with backups and a `--dry-run` mode

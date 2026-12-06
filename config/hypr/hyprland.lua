@@ -107,7 +107,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(scripts .. "/waybar-run.sh")
     hl.exec_cmd("hyprshell run")
     hl.exec_cmd(scripts .. "/vdesk-sync.sh")
-    hl.exec_cmd("sleep 3 && " .. scripts .. "/desklook.py > /tmp/desklook.log 2>&1")
     hl.exec_cmd("env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 " .. scripts .. "/fx.py")
     -- swaync is started only through its systemd unit (D-Bus activation uses the same unit), so
     -- there is never a second copy. The unit needs WAYLAND_DISPLAY, so import first, then start.
@@ -182,6 +181,9 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ monitor = "HDMI-A-1"
 -- Virtual desktops (both monitors together, see scripts/vdesk.sh)
 hl.bind("CTRL + ALT + right",        hl.dsp.exec_cmd(scripts .. "/vdesk.sh next"))
 hl.bind("CTRL + ALT + left",         hl.dsp.exec_cmd(scripts .. "/vdesk.sh prev"))
+hl.bind("CTRL + ALT + up",           hl.dsp.exec_cmd(scripts .. "/wallpaper.py next"))
+hl.bind("CTRL + ALT + down",         hl.dsp.exec_cmd(scripts .. "/wallpaper.py prev"))
+hl.bind("CTRL + ALT + W",            hl.dsp.exec_cmd(scripts .. "/wallpaper.py reset"))
 hl.bind("CTRL + ALT + SHIFT + right", hl.dsp.exec_cmd(scripts .. "/vdesk.sh movenext"))
 hl.bind("CTRL + ALT + SHIFT + left",  hl.dsp.exec_cmd(scripts .. "/vdesk.sh moveprev"))
 hl.bind(mainMod .. " + CTRL + N",    hl.dsp.exec_cmd(scripts .. "/vdesk.sh grow"))

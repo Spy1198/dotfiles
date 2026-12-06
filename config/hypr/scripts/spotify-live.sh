@@ -11,4 +11,12 @@ if [ -L "$L" ]; then
     unlink "$HOME/.cache/spotify/SingletonSocket" 2>/dev/null
   fi
 fi
+# Start Spotify with a localhost-only DevTools port so theme.sh can recolour it live (spotify-inject.py).
+CONF="$HOME/.config/spotify-launcher.conf"
+if [ -f "$CONF" ] && ! grep -q remote-debugging-port "$CONF"; then
+  sed -i 's|^extra_arguments = \[\(.*\)\]|extra_arguments = [\1, "--remote-debugging-port=9222"]|' "$CONF"
+  grep -q remote-debugging-port "$CONF" || printf 'extra_arguments = ["--no-proxy-config", "--remote-debugging-port=9222"]\n' >> "$CONF"
+elif [ ! -f "$CONF" ]; then
+  printf '[spotify]\nextra_arguments = ["--no-proxy-config", "--remote-debugging-port=9222"]\n' > "$CONF"
+fi
 exec spotify-launcher "$@"

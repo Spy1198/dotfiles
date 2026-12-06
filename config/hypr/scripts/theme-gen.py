@@ -32,7 +32,7 @@ for b in bars:
             if m.startswith("group/"):
                 kids += b.get(m, {}).get("modules", [])
 
-ROLE = {"workspaces": "A1", "window": "A2", "clock": "A2", "network": "A4",
+ROLE = {"custom-desk": "A2", "workspaces": "A1", "window": "A2", "clock": "A2", "network": "A4",
         "battery": "A3", "tray": "A1", "backlight": "A3", "temperature": "ERR"}
 
 def role_of(cid):
@@ -86,26 +86,34 @@ if BAR == "pills":
 elif BAR == "menubar":      # macOS menu bar: one translucent strip, no boxes
     WIN = f"background: {ra('ffffff', 0.74)}; border-bottom: 1px solid {ra('000000', 0.10)};"
     MOD = "background: transparent; color: {c}; border: none; border-radius: 6px; padding: 1px 10px; margin: 2px 1px;"
-    EXTRA = f"#clock {{ font-weight: bold; }}\n"
+    EXTRA = f"#clock {{ font-weight: bold; }}\n#custom-desk {{ font-weight: bold; background: {ra(P['A1'], 0.16)}; }}\n"
 elif BAR == "slab":         # red: blocky slabs with a thick accent edge
     MOD = f"background: {ra(pill, 0.95)}; color: {{c}}; border: none; border-left: 4px solid {{c}}; border-radius: 3px; padding: 4px 14px 4px 12px; margin: 0 5px;"
-elif BAR == "terminal":     # green: square 1px boxes, hard edges
-    MOD = f"background: {ra(pill, 0.96)}; color: {{c}}; border: 1px solid {{c}}; border-radius: 0; padding: 2px 10px; margin: 0 3px;"
+    EXTRA = f"#custom-desk {{ background: {col('A1')}; color: #{BGC}; border-left-color: {col('A3')}; font-weight: bold; }}\n#clock {{ font-size: 15px; font-weight: bold; }}\n"
+elif BAR == "terminal":     # green: a tmux-style status line, key:value text, inverted session label
+    WIN = f"background: #{pill}; border-top: 1px solid {col('A1')};"
+    MOD = "background: transparent; color: {c}; border: none; border-radius: 0; padding: 0 12px; margin: 0;"
+    EXTRA = f"#custom-desk {{ background: {col('A1')}; color: #{BGC}; font-weight: bold; padding: 0 14px; }}\n#clock {{ font-weight: bold; }}\n"
 elif BAR == "soft":         # catppuccin: filled pastel pills with dark text
     MOD = f"background: {{c}}; color: #{BGC}; border: none; border-radius: 99px; padding: 3px 16px; margin: 0 4px; font-weight: bold;"
-    EXTRA = f"#clock {{ background: {col('A1')}; }}\n"
+    EXTRA = f"#clock {{ background: {col('A1')}; padding: 3px 20px; }}\n#custom-desk {{ background: {col('A2')}; }}\n"
 elif BAR == "neon":         # synthwave: glowing outlines
     MOD = f"background: {ra(pill, 0.55)}; color: {{c}}; border: 1px solid {{c}}; border-radius: 10px; padding: 3px 14px; margin: 0 5px; box-shadow: 0 0 10px {{cglow}}, inset 0 0 6px {{cglow2}}; text-shadow: 0 0 6px {{cglow}};"
+    EXTRA = f"#clock {{ font-size: 16px; font-weight: bold; padding: 3px 22px; box-shadow: 0 0 16px {ra(P['A1'], 0.7)}, inset 0 0 8px {ra(P['A1'], 0.3)}; }}\n"
 elif BAR == "underline":    # nord: flat strip, accent underline per module
     WIN = f"background: {ra(pill, 0.84)}; border-radius: 12px;"
     MOD = "background: transparent; color: {c}; border: none; border-bottom: 2px solid {c}; border-radius: 0; padding: 2px 12px; margin: 3px 6px;"
-elif BAR == "crt":          # amber: solid terminal status line
-    WIN = f"background: #{pill}; border-bottom: 2px solid {col('A1')};"
-    MOD = "background: transparent; color: {c}; border: none; border-right: 1px solid {cdim}; border-radius: 0; padding: 0 12px; margin: 3px 0;"
+    EXTRA = f"#custom-desk {{ border-bottom: 3px solid {col('A2')}; color: {col('A2')}; font-weight: bold; padding: 2px 16px; }}\n#clock {{ font-weight: bold; }}\n"
+elif BAR == "crt":          # amber: phosphor status line, inverted desktop and clock blocks, ruled separators
+    WIN = f"background: #{pill}; border-bottom: 1px solid {ra(P['A1'], 0.7)};"
+    MOD = f"background: transparent; color: {{c}}; border: none; border-right: 1px solid {ra(P['A1'], 0.28)}; border-radius: 0; padding: 0 14px; margin: 0; text-shadow: 0 0 6px {ra(P['A1'], 0.55)}; font-weight: bold;"
+    EXTRA = (f"#custom-desk, #clock {{ background: {col('A1')}; color: #{BGC}; border-right: none; text-shadow: none; padding: 0 16px; }}\n"
+             f"#battery.critical {{ background: {col('ERR')}; color: #{BGC}; }}\n")
 elif BAR == "glass":        # ocean: translucent bubbles, centred dock
     MOD = f"background: {ra(pill, 0.62)}; color: {{c}}; border: 1px solid {{cdim}}; border-radius: 18px; padding: 4px 16px; margin: 0 4px;"
 elif BAR == "bubble":       # sakura: roomy rounded pills with a soft pink ring
     MOD = f"background: {ra(pill, 0.88)}; color: {{c}}; border: 2px solid {{cdim}}; border-radius: 22px; padding: 4px 18px; margin: 0 5px;"
+    EXTRA = f"#custom-desk {{ background: {col('A1')}; color: #{BGC}; border-color: {col('A1')}; font-weight: bold; padding: 4px 16px; }}\n"
 else:
     MOD = "background: {bg}; color: {c}; border: 1px solid {edge}; border-radius: 14px; padding: 3px 14px; margin: 0 4px;"
 
