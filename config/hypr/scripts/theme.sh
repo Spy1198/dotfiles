@@ -35,7 +35,6 @@ if [ "$mode" = switch ]; then
     "$HOME/.config/hypr/scripts/screenshot.sh"
     "$HOME/.config/swaync/style.css"
   )
-  for f in "$HOME"/.config/rofi/*.rasi; do FILES+=("$f"); done
 
   for f in "${FILES[@]}"; do
     [ -f "$f" ] || continue
@@ -105,6 +104,7 @@ if [ "$mode" = switch ]; then
   fi
   python3 "$HOME/.config/hypr/scripts/theme-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/starship-gen.py" "$name"
+  python3 "$HOME/.config/hypr/scripts/rofi-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/fastfetch-gen.py" "$name"
   hyprctl reload >/dev/null
   pkill -USR1 -x kitty
