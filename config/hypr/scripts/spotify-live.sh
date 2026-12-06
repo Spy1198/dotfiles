@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
-# Kept only so an old ~/.local/share/applications/spotify-launcher.desktop that still points
-# here keeps working. It used to start `spicetify watch -s` 8 s after launch; that command
-# restarts Spotify itself and the restart does not come back, so Spotify closed ~10 s after
-# starting (reproduced from a terminal and from the compositor). Live CSS reload is gone;
-# theme.sh applies the theme with `spicetify apply`, which takes effect on the next start.
+# Start Spotify. A crashed or killed Spotify can leave a Chromium profile lock behind, and if the
+# machine's hostname changed since (DHCP can hand out a transient one) Spotify then exits at once
+# without a window. Remove the lock when the process that owns it is gone.
+L="$HOME/.cache/spotify/SingletonLock"
+if [ -L "$L" ]; then
+  pid=$(readlink "$L"); pid=${pid##*-}
+  if ! [ -d "/proc/$pid" ]; then
+    unlink "$HOME/.cache/spotify/SingletonLock" 2>/dev/null
+    unlink "$HOME/.cache/spotify/SingletonCookie" 2>/dev/null
+    unlink "$HOME/.cache/spotify/SingletonSocket" 2>/dev/null
+  fi
+fi
 exec spotify-launcher "$@"

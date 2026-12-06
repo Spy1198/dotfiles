@@ -3,7 +3,8 @@
 # so it replaces the system entry in rofi/drun). Installed to ~/.local/share/applications
 # by install.sh.
 #
-# Why: the previous override ran scripts/spotify-live.sh, which started Spotify and then
+# This one runs spotify-live.sh, which clears a stale Chromium profile lock (Spotify then exits at
+# once with no window) and starts spotify-launcher. The previous override ran scripts/spotify-live.sh, which started Spotify and then
 # `spicetify watch -s` 8 s later. That command restarts Spotify itself, and the restart
 # never comes back, so Spotify vanished ~10 s after launching. Plain spotify-launcher is
 # what works; the spicetify theme is applied by theme.sh (spicetify apply).
@@ -12,7 +13,7 @@ Name=Spotify
 GenericName=Music Player
 Icon=spotify-launcher
 TryExec=spotify-launcher
-Exec=spotify-launcher %U
+Exec=sh -c '"$HOME/.config/hypr/scripts/spotify-live.sh" "$@"' sh %U
 Terminal=false
 MimeType=x-scheme-handler/spotify;
 Categories=Audio;Music;Player;AudioVideo;
