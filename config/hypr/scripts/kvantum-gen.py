@@ -71,6 +71,17 @@ svg = re.sub(r"#[0-9a-fA-F]{6}\b", remap, svg)
 open(f"{d}/{t}.svg", "w").write(svg)
 
 kv = open(f"{src}/{base}.kvconfig").read()
+# roomier, glassier Qt: spacing, bigger icons, a touch of window translucency (Hyprland blurs what is behind)
+GENERAL = {"toolbar_item_spacing": "6", "toolbar_interior_spacing": "6", "layout_spacing": "8", "layout_margin": "12",
+           "scroll_width": "8", "small_icon_size": "18", "toolbar_icon_size": "20", "button_icon_size": "18",
+           "translucent_windows": "true", "blurring": "true", "popup_blurring": "true",
+           "reduce_window_opacity": "0" if light else "14", "reduce_menu_opacity": "8", "composite": "true",
+           "menu_shadow_depth": "18", "animate_states": "true"}
+for key, val in GENERAL.items():
+    if re.search(rf"^{key}=", kv, re.M):
+        kv = re.sub(rf"^{key}=.*$", f"{key}={val}", kv, count=1, flags=re.M)
+    else:
+        kv = kv.replace("[%General]\n", f"[%General]\n{key}={val}\n", 1)
 out, skip, sec = [], False, ""
 for line in kv.splitlines():
     if line.startswith("["):

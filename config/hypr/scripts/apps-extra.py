@@ -53,6 +53,10 @@ def kde():
     if not cp.has_section("General"):
         cp.add_section("General")
     cp.set("General", "ColorScheme", "Neon")
+    if os.path.isdir(f"{H}/.local/share/icons/NeonIcons"):
+        if not cp.has_section("Icons"):
+            cp.add_section("Icons")
+        cp.set("Icons", "Theme", "NeonIcons")
     with open(p, "w", encoding="utf-8") as f:
         cp.write(f, space_around_delimiters=False)
     try:

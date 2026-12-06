@@ -122,6 +122,7 @@ python3 "$HOME/.config/hypr/scripts/wallpaper.py" sync >/dev/null 2>&1
 (python3 "$HOME/.config/hypr/scripts/backdrop.py" desk-all "$name" >/dev/null 2>&1 &)
 
 "$HOME/.config/hypr/scripts/apps-theme.sh" "$name" >/dev/null 2>&1
+python3 "$HOME/.config/hypr/scripts/icons-gen.py" "$name" >/dev/null 2>&1
 python3 "$HOME/.config/hypr/scripts/apps-extra.py" "$name" >/dev/null 2>&1
 python3 "$HOME/.config/hypr/scripts/spotify-gen.py" "$name" >/dev/null 2>&1
 python3 "$HOME/.config/hypr/scripts/vesktop-gen.py" "$name" >/dev/null 2>&1

@@ -21,32 +21,21 @@ CATS = {"desk": ("custom/desk",), "clock": ("clock",), "audio": ("custom/cava", 
 NET = {"format-wifi": "󰤨  {signalStrength}%", "format-ethernet": "󰈀  Connected", "format-disconnected": "󰤭  Offline"}
 
 
-def labels(net, bat, vol, desk, clock, muted="MUTE", off="OFFLINE", wired="LAN"):
-    """text-label wording (red/green/amber style): no glyphs."""
-    return {
-        "custom/desk": {"format": desk},
-        "clock": {"format": clock, "interval": 1 if "%S" in clock else 60},
-        "network": {"format-wifi": net, "format-ethernet": wired, "format-disconnected": off},
-        "battery": {"format": bat, "format-icons": [""]},
-        "pulseaudio": {"format": vol, "format-muted": muted, "format-icons": {"default": [""]}},
-    }
-
-
 # pos top/bottom, h height, m = (outer margin on the bar's edge, side margin), sp spacing between modules,
 # arr = (left, center, right) as lists of module categories, fmt = per-module config overrides
 BARS = {
     "pills": dict(arr=(["desk"], ["clock"], ["audio", "sys", "tray"])),
     "menubar": dict(
         arr=(["desk"], [], ["audio", "sys", "tray", "clock"]), h=28, m=(0, 0), sp=4,
-        fmt={"custom/desk": {"format": "Desktop {}"}, "clock": {"format": "{:%a %d %b   %H:%M}"},
+        fmt={"custom/desk": {"format": "󰍹  {}"}, "clock": {"format": "{:%a %d %b   %H:%M}"},
              "network": {"format-wifi": "󰖩", "format-ethernet": "󰈀", "format-disconnected": "󰖪"},
              "pulseaudio": {"format": "{icon}", "format-muted": "󰝟"}}),
     "slab": dict(
         arr=(["clock"], ["desk"], ["audio", "sys", "tray"]), h=34, m=(8, 12), sp=6,
-        fmt=labels("NET {signalStrength}%", "BAT {capacity}%", "VOL {volume}%", "DESK {}", "{:%H:%M}", off="NO NET")),
+        fmt={"custom/desk": {"format": "󰍹  {}"}, "clock": {"format": "{:%H:%M}", "tooltip-format": "<big>{:%A, %d %B %Y}</big>"}}),
     "terminal": dict(
         arr=(["desk", "audio"], [], ["sys", "tray", "clock"]), pos="bottom", h=28, m=(0, 0), sp=2,
-        fmt=labels("net:{signalStrength}%", "bat:{capacity}%", "vol:{volume}%", "ws:{}", "{:%H:%M:%S}", muted="vol:mute", off="net:down")),
+        fmt={"custom/desk": {"format": "󰍹  {}"}, "clock": {"format": "󰥔  {:%H:%M:%S}", "interval": 1}}),
     "soft": dict(
         arr=(["clock"], [], ["desk", "audio", "sys", "tray"]), h=36, m=(10, 16), sp=8,
         fmt={"custom/desk": {"format": "󰍹 {}"}, "clock": {"format": "󰥔 {:%H:%M}"},
@@ -60,8 +49,7 @@ BARS = {
              "network": {"format-wifi": "󰖩  {signalStrength}%"}}),
     "crt": dict(
         arr=(["desk", "audio", "sys", "tray"], [], ["clock"]), h=26, m=(0, 0), sp=0,
-        fmt=labels("NET {signalStrength}%", "BAT {capacity}%", "VOL {volume}%", " {} ", "{:%^a %d %^b  %H:%M:%S} ",
-                   muted="VOL MUTE", off="NET DOWN")),
+        fmt={"custom/desk": {"format": "󰍹  {}"}, "clock": {"format": "󰥔  {:%a %d %b  %H:%M:%S}", "interval": 1}}),
     "glass": dict(
         arr=([], ["desk", "audio", "clock", "sys", "tray"], []), pos="bottom", h=38, m=(10, 24), sp=8,
         fmt={"custom/desk": {"format": "󰍹 {}"}, "clock": {"format": "󰥔 {:%H:%M}"}}),
