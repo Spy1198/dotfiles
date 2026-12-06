@@ -33,7 +33,6 @@ if [ "$mode" = switch ]; then
     "$HOME/.config/hypr/hyprlock.conf"
     "$HOME/.config/hypr/scripts/power-panel.py"
     "$HOME/.config/hypr/scripts/screenshot.sh"
-    "$HOME/.config/swaync/style.css"
   )
 
   for f in "${FILES[@]}"; do
@@ -105,6 +104,7 @@ if [ "$mode" = switch ]; then
   python3 "$HOME/.config/hypr/scripts/theme-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/starship-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/rofi-gen.py" "$name"
+  python3 "$HOME/.config/hypr/scripts/swaync-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/fastfetch-gen.py" "$name"
   hyprctl reload >/dev/null
   pkill -USR1 -x kitty
