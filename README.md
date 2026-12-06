@@ -6,7 +6,7 @@ A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by def
 
 ## Themes
 
-Switch with `Super+Shift+1-9` and `Super+Shift+0`. Each theme is one palette file in config/themes/; the Waybar, rofi, notification centre, popups, terminal and wallpaper all follow it.
+Each theme is one palette file in config/themes/; the Waybar, rofi, notification centre, popups, terminal and wallpaper all follow it.
 
 | | |
 | :---: | :---: |
