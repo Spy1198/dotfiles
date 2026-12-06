@@ -12,8 +12,9 @@ Switch with `Super+Shift+1-9` and `Super+Shift+0`. Each theme is one palette fil
 | :---: | :---: |
 | ![cyberpunk theme](docs/themes/cyberpunk.png)<br>**Cyberpunk** (default): neon cyan and magenta over a rainy city. | ![macos theme](docs/themes/macos.png)<br>**macOS**: a light, translucent menu bar over soft ribbons, no overlay. |
 | ![red theme](docs/themes/red.png)<br>**Red**: crimson and orange over low-poly mountains. | ![green theme](docs/themes/green.png)<br>**Green**: green and lime over a night-time lakeside. |
-
-Six more (`Super+Shift+5-9, 0`): **Catppuccin** (soft mauve and pink), **Synthwave** (outrun sun, skyline and grid), **Nord** (ice blue), **Amber** (a phosphor terminal), **Ocean** (deep water) and **Sakura** (a blossom branch under the moon). Their wallpapers are drawn by `config/hypr/scripts/backdrop.py` the first time you switch to them.
+| ![catppuccin theme](docs/themes/catppuccin.png)<br>**Catppuccin**: soft mauve and pink. | ![synthwave theme](docs/themes/synthwave.png)<br>**Synthwave**: outrun sun, skyline and grid. |
+| ![nord theme](docs/themes/nord.png)<br>**Nord**: ice blue. | ![amber theme](docs/themes/amber.png)<br>**Amber**: a phosphor terminal. |
+| ![ocean theme](docs/themes/ocean.png)<br>**Ocean**: deep water. | ![sakura theme](docs/themes/sakura.png)<br>**Sakura**: a blossom branch under the moon. |
 
 Every theme also has its own Waybar (position, arrangement, wording and look; `BAR=` in the theme file, layouts in `barcfg.py`, styles in `theme-gen.py`) and its own wallpaper overlay (`FX=`). The bar shows the current desktop number and changes only when you change theme:
 
@@ -37,12 +38,13 @@ Every theme also has its own Waybar (position, arrangement, wording and look; `B
 ## Features
 
 - Ten desktops shared across two monitors (switching one switches both)
-- Floating pill Waybar with CPU/memory, audio, Bluetooth, notifications, Wi-Fi and battery
+- A different Waybar for every theme (audio, Bluetooth, notifications, Wi-Fi, battery and the desktop number)
 - Themed GTK4 popups for Bluetooth, Sound, Wi-Fi and Power, opened from the bar (`config/hypr/scripts/panelkit.py` holds the shared style)
 - Palette-driven rofi launcher and notification centre
-- Theme switcher with ten themes (`Super+Shift+1-8`)
+- Theme switcher with ten themes (`Super+Shift+1-9` and `Super+Shift+0`)
+- Dolphin with accent-coloured Papirus folders, and Vesktop and btop follow the theme
 - Cycle through generated backdrops with `Ctrl+Alt+Up/Down`, reset with `Ctrl+Alt+W`
-- Rain overlay on the wallpaper, neon lock screen, clipboard history, screenshot editor, dropdown terminal, cava visualizer
+- A wallpaper overlay per theme, neon lock screen, clipboard history, screenshot editor, dropdown terminal, cava visualizer
 - Alt+Tab switcher and overview through hyprshell
 - `install.sh` with backups and a `--dry-run` mode
 - Optional watchdog for one laptop's USB controller crashes (see below)
@@ -52,6 +54,7 @@ Every theme also has its own Waybar (position, arrangement, wording and look; `B
 - An Arch-based system
 - Hyprland 0.55 or newer. 0.57 dropped `hyprland.conf` entirely, so the config here is Lua only.
 - hyprshell 4.10.10 or newer (4.10.8 broke Alt+Tab on 0.57)
+- `python-pillow`, `python-numpy`, `python-gobject`, `gtk4`, `gtk4-layer-shell` (wallpaper generation and the popups), `power-profiles-daemon`, `papirus-icon-theme` and a Nerd Font (JetBrainsMono). `packages/pacman.txt` installs all of these; `papirus-folders` is in `packages/aur.txt`.
 
 ## Install
 
@@ -64,13 +67,13 @@ cd dotfiles
 
 Existing configs are copied to `~/.dotfiles-backup/<timestamp>/` first. The package lists in `packages/` are a starting point, so read them with `--dry-run` before you install.
 
-After `./install.sh --configs`, **log out and back in**. Don't reload Hyprland in between: a session that started before the Lua config existed can't run the new scripts.
+After `./install.sh --configs`, **log out and back in**. Don't reload Hyprland in between: a session that started before the Lua config existed can't run the new scripts. To log out from a terminal use `hyprctl dispatch 'hl.dsp.exit()'`; plain `hyprctl dispatch exit` is invalid with the Lua config.
 
 ## Before you run it
 
 - **Monitors:** the config assumes `eDP-1` (left, 144 Hz) and `HDMI-A-1` (right, 120 Hz). Change the monitor lines in `config/hypr/hyprland.lua` and the names in the Waybar config.
-- **Wallpapers:** not included. Put `cyberpunk.png`, `macos.png`, `red.png` and `green.png` in `~/Pictures/Wallpapers/`.
-- **Spotify:** the installer adds a plain `spotify-launcher` desktop entry to `~/.local/share/applications`, backing up any existing one first.
+- **Wallpapers:** the photos are not included. Put `cyberpunk.png`, `red.png` and `green.png` in `~/Pictures/Wallpapers/`; the other themes, macOS included, are drawn by `backdrop.py` when you first switch to them, and any wallpaper that is missing falls back to a generated backdrop.
+- **Spotify:** the installer adds a plain `spotify-launcher` desktop entry to `~/.local/share/applications`, backing up any existing one first. The launcher clears a stale profile lock, and no remote debugging port is opened.
 
 ## Coming from a hyprland.conf setup
 
@@ -78,7 +81,7 @@ Hyprland 0.56 reads `hyprland.lua`; 0.57 ignores `hyprland.conf`. Install, log o
 
 - `hyprctl version` shows the version you expect
 - `hyprctl configerrors` prints nothing
-- `hyprctl binds | grep -c '^bind'` prints about 62, plus hyprshell's own binds
+- `hyprctl binds | grep -c '^bind'` prints about 70 to 78, depending on your hyprshell version
 - `~/.config/hypr/scripts/vdesk.sh next` switches desktops
 
 If the old `.conf` is still in `~/.config/hypr` and binds are missing, move it aside and log in again.
