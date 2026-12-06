@@ -95,6 +95,8 @@ else
 fi
 
 W="$HOME/Pictures/Wallpapers/$WALL"
+# no wallpaper file for this theme: draw one from the palette (backdrop.py)
+[ -f "$W" ] || python3 "$HOME/.config/hypr/scripts/backdrop.py" hero "$name" >/dev/null 2>&1
 if [ -f "$W" ]; then awww img --resize crop "$W"; else notify-send "Theme" "Wallpaper missing: $W"; fi
 
 if [ "$mode" = switch ]; then
@@ -111,6 +113,9 @@ if [ "$mode" = switch ]; then
   ~/.config/hypr/scripts/theme-extras.sh "$name"
   notify-send -t 1500 "Theme" "$name"
 fi
+
+# desktop 5-10 backdrops for this theme, drawn in the background (cached)
+(python3 "$HOME/.config/hypr/scripts/backdrop.py" desk-all "$name" >/dev/null 2>&1 &)
 
 "$HOME/.config/hypr/scripts/apps-theme.sh" "$name" >/dev/null 2>&1
 python3 "$HOME/.config/hypr/scripts/apps-extra.py" "$name" >/dev/null 2>&1
