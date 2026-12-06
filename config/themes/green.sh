@@ -19,3 +19,5 @@ RAIN=on
 RAIN_RGB="0.0 1.0 0.4"
 WALL=green.png
 MODE=dark
+FX=matrix
+BAR=terminal

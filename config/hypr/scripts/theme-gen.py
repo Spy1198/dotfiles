@@ -63,6 +63,51 @@ pill = P.get("PILL", P["BG2"] if light else P["BG"])
 alpha = P.get("PILL_ALPHA", "0.92")
 bg = f"rgba({rgb(pill)}, {alpha})"
 edge = "rgba(255, 255, 255, 0.45)" if light else None
+BAR = P.get("BAR", "pills")
+BGC = P["BG2"] if light else P["BG"]
+
+
+def ra(hexcol, a):
+    return f"rgba({rgb(hexcol)}, {a})"
+
+
+def colour_of(cid):
+    """hex (no #) of the role colour for a module, honouring PILL_TEXT (light themes)."""
+    t = txt(cid)
+    return t[1:]
+
+
+# window#waybar rules and the per-module template for each bar design. {c} is the module's role colour.
+WIN = "background: transparent;"
+MOD = ""
+EXTRA = ""
+if BAR == "pills":
+    MOD = "background: {bg}; color: {c}; border: 1px solid {edge}; border-radius: 14px; padding: 3px 14px; margin: 0 4px;"
+elif BAR == "menubar":      # macOS menu bar: one translucent strip, no boxes
+    WIN = f"background: {ra('ffffff', 0.74)}; border-bottom: 1px solid {ra('000000', 0.10)};"
+    MOD = "background: transparent; color: {c}; border: none; border-radius: 6px; padding: 1px 10px; margin: 2px 1px;"
+    EXTRA = f"#clock {{ font-weight: bold; }}\n"
+elif BAR == "slab":         # red: blocky slabs with a thick accent edge
+    MOD = f"background: {ra(pill, 0.95)}; color: {{c}}; border: none; border-left: 4px solid {{c}}; border-radius: 3px; padding: 4px 14px 4px 12px; margin: 0 5px;"
+elif BAR == "terminal":     # green: square 1px boxes, hard edges
+    MOD = f"background: {ra(pill, 0.96)}; color: {{c}}; border: 1px solid {{c}}; border-radius: 0; padding: 2px 10px; margin: 0 3px;"
+elif BAR == "soft":         # catppuccin: filled pastel pills with dark text
+    MOD = f"background: {{c}}; color: #{BGC}; border: none; border-radius: 99px; padding: 3px 16px; margin: 0 4px; font-weight: bold;"
+    EXTRA = f"#clock {{ background: {col('A1')}; }}\n"
+elif BAR == "neon":         # synthwave: glowing outlines
+    MOD = f"background: {ra(pill, 0.55)}; color: {{c}}; border: 1px solid {{c}}; border-radius: 10px; padding: 3px 14px; margin: 0 5px; box-shadow: 0 0 10px {{cglow}}, inset 0 0 6px {{cglow2}}; text-shadow: 0 0 6px {{cglow}};"
+elif BAR == "underline":    # nord: flat strip, accent underline per module
+    WIN = f"background: {ra(pill, 0.84)}; border-radius: 12px;"
+    MOD = "background: transparent; color: {c}; border: none; border-bottom: 2px solid {c}; border-radius: 0; padding: 2px 12px; margin: 3px 6px;"
+elif BAR == "crt":          # amber: solid terminal status line
+    WIN = f"background: #{pill}; border-bottom: 2px solid {col('A1')};"
+    MOD = "background: transparent; color: {c}; border: none; border-right: 1px solid {cdim}; border-radius: 0; padding: 0 12px; margin: 3px 0;"
+elif BAR == "glass":        # ocean: translucent bubbles, centred dock
+    MOD = f"background: {ra(pill, 0.62)}; color: {{c}}; border: 1px solid {{cdim}}; border-radius: 18px; padding: 4px 16px; margin: 0 4px;"
+elif BAR == "bubble":       # sakura: roomy rounded pills with a soft pink ring
+    MOD = f"background: {ra(pill, 0.88)}; color: {{c}}; border: 2px solid {{cdim}}; border-radius: 22px; padding: 4px 18px; margin: 0 5px;"
+else:
+    MOD = "background: {bg}; color: {c}; border: 1px solid {edge}; border-radius: 14px; padding: 3px 14px; margin: 0 4px;"
 
 css = f"""* {{
   font-family: "JetBrainsMono Nerd Font";
@@ -71,7 +116,7 @@ css = f"""* {{
   border-radius: 0;
   min-height: 0;
 }}
-window#waybar {{ background: transparent; color: {col('FG')}; }}
+window#waybar {{ {WIN} color: {col('FG')}; }}
 tooltip {{ background: {col('BG')}; border: 1px solid {col('A1')}; border-radius: 10px; }}
 tooltip label {{ color: {col('FG')}; }}
 """
@@ -83,16 +128,9 @@ for n in mods:
         continue
     seen.add(sel)
     c = txt(cid)
-    css += f"""
-{sel} {{
-  background: {bg};
-  color: {c};
-  border: 1px solid {edge or c};
-  border-radius: 14px;
-  padding: 3px 14px;
-  margin: 0 4px;
-}}
-"""
+    ch = c[1:]
+    body = MOD.format(bg=bg, c=c, edge=edge or c, cglow=ra(ch, 0.6), cglow2=ra(ch, 0.25), cdim=ra(ch, 0.5))
+    css += f"\n{sel} {{\n  {body}\n}}\n"
 
 for n in kids:
     cid, sel = css_id(n)
@@ -106,9 +144,17 @@ for n in kids:
   border: none;
   padding: 0 8px;
   margin: 0;
+  text-shadow: none;
+  box-shadow: none;
 }}
 """
 
+if BAR == "soft":   # the drawer children sit inside a filled pill, so they take the dark text colour
+    for n in kids:
+        cid, sel = css_id(n)
+        css += f"{sel} {{ color: #{BGC}; }}\n"
+
+css += EXTRA
 css += f"""
 #workspaces {{ padding: 2px 6px; }}
 #workspaces button {{ padding: 0 8px; margin: 0 2px; color: {col('MUTED')}; background: transparent; border-radius: 10px; }}

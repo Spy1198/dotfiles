@@ -19,3 +19,5 @@ RAIN=on
 RAIN_RGB="0.0 0.94 1.0"
 WALL=cyberpunk.png
 MODE=dark
+FX=rain
+BAR=pills

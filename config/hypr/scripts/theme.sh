@@ -80,16 +80,18 @@ hl.config({
 })
 LUA
 mv "$TL.tmp" "$TL"
-echo "$RAIN_RGB" > "$HOME/.config/hypr/rain-color"
+# overlay effect on the wallpaper: FX= in the theme file (rain snow embers matrix fireflies stars scan bubbles petals none)
+FX=${FX:-$([ "$RAIN" = on ] && echo rain || echo none)}
+echo "$FX $RAIN_RGB" > "$HOME/.config/hypr/fx"
 
-start_rain() {
-  env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so setsid python3 "$HOME/.config/hypr/scripts/rain.py" >/dev/null 2>&1 &
+start_fx() {
+  env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so setsid python3 "$HOME/.config/hypr/scripts/fx.py" >/dev/null 2>&1 &
 }
-if [ "$RAIN" = on ]; then
-  if [ "$mode" = switch ]; then pkill -f rain.py; sleep 0.3; start_rain
-  else pgrep -f rain.py >/dev/null || start_rain; fi
+if [ "$FX" != none ]; then
+  if [ "$mode" = switch ]; then pkill -f fx.py; sleep 0.3; start_fx
+  else pgrep -f fx.py >/dev/null || start_fx; fi
 else
-  pkill -f rain.py
+  pkill -f fx.py
 fi
 
 W="$HOME/Pictures/Wallpapers/$WALL"
@@ -105,6 +107,7 @@ if [ "$mode" = switch ]; then
   python3 "$HOME/.config/hypr/scripts/starship-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/rofi-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/swaync-gen.py" "$name"
+  python3 "$HOME/.config/hypr/scripts/extras-gen.py" "$name"
   python3 "$HOME/.config/hypr/scripts/fastfetch-gen.py" "$name"
   hyprctl reload >/dev/null
   pkill -USR1 -x kitty

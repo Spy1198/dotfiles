@@ -1,19 +1,34 @@
 # Hyprland cyberpunk rice
 
-A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by default, with eight themes you can switch to on the fly. Written in Lua for Hyprland 0.55+, and tested on 0.56.2 and 0.57.2.
+A Hyprland setup for Arch-based systems (built on Garuda): neon cyberpunk by default, with ten themes you can switch to on the fly. Written in Lua for Hyprland 0.55+, and tested on 0.56.2 and 0.57.2.
 
 ![screenshot](docs/screenshot.png)
 
 ## Themes
 
-Switch with `Super+Shift+1-8`. Each theme is one palette file in `config/themes/`; the Waybar, rofi, notification centre, popups, terminal and wallpaper all follow it.
+Switch with `Super+Shift+1-9` and `Super+Shift+0`. Each theme is one palette file in `config/themes/`; the Waybar, rofi, notification centre, popups, terminal and wallpaper all follow it.
 
 | | |
 | :---: | :---: |
-| ![cyberpunk theme](docs/themes/cyberpunk.png)<br>**Cyberpunk** (default): neon cyan and magenta over a rainy city. | ![macos theme](docs/themes/macos.png)<br>**macOS**: light teal panels over flowing waves, no rain. |
+| ![cyberpunk theme](docs/themes/cyberpunk.png)<br>**Cyberpunk** (default): neon cyan and magenta over a rainy city. | ![macos theme](docs/themes/macos.png)<br>**macOS**: a light, translucent menu bar over soft ribbons, no overlay. |
 | ![red theme](docs/themes/red.png)<br>**Red**: crimson and orange over low-poly mountains. | ![green theme](docs/themes/green.png)<br>**Green**: green and lime over a night-time lakeside. |
 
-Four more (`Super+Shift+5-8`): **Catppuccin** (soft mauve and pink), **Synthwave** (pink sun over a cyan grid), **Nord** (ice blue) and **Amber** (a phosphor terminal). Their wallpapers are drawn by `config/hypr/scripts/backdrop.py` the first time you switch to them.
+Six more (`Super+Shift+5-9, 0`): **Catppuccin** (soft mauve and pink), **Synthwave** (outrun sun, skyline and grid), **Nord** (ice blue), **Amber** (a phosphor terminal), **Ocean** (deep water) and **Sakura** (a blossom branch under the moon). Their wallpapers are drawn by `config/hypr/scripts/backdrop.py` the first time you switch to them.
+
+Every theme also has its own Waybar design and layout (`BAR=` in the theme file) and its own wallpaper overlay (`FX=`):
+
+| Theme | Bar | Overlay |
+| --- | --- | --- |
+| Cyberpunk | floating neon pills | rain |
+| macOS | translucent menu bar | none |
+| Red | slabs with a thick accent edge | rising embers |
+| Green | square boxes, bar at the bottom | falling code |
+| Catppuccin | filled pastel pills | fireflies |
+| Synthwave | glowing outlines | twinkling stars and shooting stars |
+| Nord | flat strip with underlines | snow |
+| Amber | solid terminal status line | CRT scanlines |
+| Ocean | translucent bubbles in a bottom dock | rising bubbles |
+| Sakura | roomy rounded pills | drifting petals |
 
 ### Per-desktop looks
 
@@ -25,7 +40,7 @@ Desktops 1-4 keep the theme wallpaper and the normal Waybar. Desktops 5-10 each 
 - Floating pill Waybar with CPU/memory, audio, Bluetooth, notifications, Wi-Fi and battery
 - Themed GTK4 popups for Bluetooth, Sound, Wi-Fi and Power, opened from the bar (`config/hypr/scripts/panelkit.py` holds the shared style)
 - Palette-driven rofi launcher and notification centre
-- Theme switcher with eight themes (`Super+Shift+1-8`)
+- Theme switcher with ten themes (`Super+Shift+1-8`)
 - A different backdrop and bar layout on each of desktops 5-10
 - Rain overlay on the wallpaper, neon lock screen, clipboard history, screenshot editor, dropdown terminal, cava visualizer
 - Alt+Tab switcher and overview through hyprshell
@@ -93,7 +108,7 @@ sudo ./system/apply.sh
 | `Ctrl+Alt+Left/Right` | Previous/next desktop |
 | `Ctrl+Alt+Shift+Left/Right` | Move window to previous/next desktop |
 | `Super+Shift+Left/Right` | Move window to the other monitor |
-| `Super+Shift+1-8` | Switch theme |
+| `Super+Shift+1-9`, `Super+Shift+0` | Switch theme |
 | `Super+Shift+S` | Screenshot with editor |
 | `Super+Shift+G` | Game mode: turn off all but the focused monitor |
 | `Super+V` | Clipboard history |

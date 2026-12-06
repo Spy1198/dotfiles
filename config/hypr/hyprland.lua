@@ -108,7 +108,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprshell run")
     hl.exec_cmd(scripts .. "/vdesk-sync.sh")
     hl.exec_cmd(scripts .. "/desklook.py")
-    hl.exec_cmd("env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 " .. scripts .. "/rain.py")
+    hl.exec_cmd("env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so python3 " .. scripts .. "/fx.py")
     -- swaync is started only through its systemd unit (D-Bus activation uses the same unit), so
     -- there is never a second copy. The unit needs WAYLAND_DISPLAY, so import first, then start.
     hl.exec_cmd("dbus-update-activation-environment --systemd --all; systemctl --user start swaync.service")
@@ -161,6 +161,8 @@ hl.bind(mainMod .. " + SHIFT + 5", hl.dsp.exec_cmd(scripts .. "/theme.sh catppuc
 hl.bind(mainMod .. " + SHIFT + 6", hl.dsp.exec_cmd(scripts .. "/theme.sh synthwave"))
 hl.bind(mainMod .. " + SHIFT + 7", hl.dsp.exec_cmd(scripts .. "/theme.sh nord"))
 hl.bind(mainMod .. " + SHIFT + 8", hl.dsp.exec_cmd(scripts .. "/theme.sh amber"))
+hl.bind(mainMod .. " + SHIFT + 9", hl.dsp.exec_cmd(scripts .. "/theme.sh ocean"))
+hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.exec_cmd(scripts .. "/theme.sh sakura"))
 
 -- Window state
 hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ mode = "fullscreen" }))

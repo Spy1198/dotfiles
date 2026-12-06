@@ -336,9 +336,155 @@ def crt(cv, hero=True):  # amber terminal
     cv.vignette(0.85)
 
 
+def _ramp(t, stops):
+    """piecewise-linear colour ramp: t in [0,1] array, stops = [(pos, colour), ...]."""
+    out = np.zeros(t.shape + (3,), np.float32)
+    for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+        k = np.clip((t - p0) / max(p1 - p0, 1e-6), 0, 1)[..., None]
+        seg = ((t >= p0) & (t <= p1))[..., None]
+        out = np.where(seg, c0 * (1 - k) + c1 * k, out)
+    out = np.where((t < stops[0][0])[..., None], stops[0][1], out)
+    return np.where((t > stops[-1][0])[..., None], stops[-1][1], out)
+
+
+def sonoma(cv, hero=True):  # macOS: soft light ribbons
+    c = cv.c
+    white = np.array([255, 255, 255], np.float32)
+    cv.vgrad(mix(white, c["A1"], 0.16), mix(white, c["A2"], 0.20))
+    x = cv.X / W
+    cols = [mix(white, c["A1"], 0.70), mix(white, c["A2"], 0.62), mix(white, c["A3"], 0.42),
+            mix(white, c["A4"], 0.58), mix(white, c["A2"], 0.50), mix(white, c["A1"], 0.55)]
+    for k, col in enumerate(cols):
+        ph = cv.rng.random() * 6
+        yc = H * (0.10 + 0.17 * k) + 95 * np.sin(x * (1.7 + 0.35 * k) * np.pi + ph) + 38 * np.sin(x * 6.5 + ph * 2)
+        th = 80 + 38 * np.sin(x * 3.1 + ph)
+        cv.over(np.exp(-((cv.Y - yc) / th) ** 2), col, 0.78)
+        cv.over(np.exp(-((cv.Y - (yc - th * 0.6)) / 7) ** 2), white, 0.5)
+    cv.glow(W * 0.12, H * 0.05, 560, white, 0.55)
+    cv.glow(W * 0.92, H * 0.95, 480, mix(white, c["A2"], 0.4), 0.45)
+    cv.vignette(0.10)
+
+
+def outrun(cv, hero=True):  # synthwave: striped sun, skyline, perspective grid
+    c = cv.c
+    hy = int(H * 0.60)
+    t = np.clip(cv.Y / hy, 0, 1)
+    cv.img = _ramp(t, [(0.0, mix(c["BG"], c["A4"], 0.10)), (0.40, mix(c["BG"], c["A4"], 0.55)),
+                       (0.78, mix(c["BG"], c["A1"], 0.85)), (1.0, c["A2"])])
+    cv.stars(220, 0.40)
+    cx, sr = W / 2, 250
+    sun = cv.mask_draw(lambda d: d.ellipse((cx - sr, hy - 1.55 * sr, cx + sr, hy + 0.45 * sr), fill=255), 0.8)
+    cut = np.ones((H, W), np.float32)
+    for k in range(1, 9):
+        y = hy - 0.55 * sr + k * sr * 0.085 * (1 + k * 0.22)
+        cut[int(y):int(y + 2 + k * 3.0)] = 0
+    sunt = np.clip((cv.Y - (hy - 1.55 * sr)) / (2 * sr), 0, 1)
+    suncol = _ramp(sunt, [(0.0, c["A3"]), (0.55, c["A2"]), (1.0, c["A1"])])
+    cv.glow(cx, hy - 0.6 * sr, sr * 1.9, c["A1"], 0.35)
+    m = (sun * cut * (cv.Y < hy + 2))[..., None]
+    cv.img = cv.img * (1 - m) + suncol * m
+    # skyline
+    ground = mix(c["BG"], c["A4"], 0.10)
+    bl, win = [], []
+    x0 = -20
+    while x0 < W:
+        bw = cv.rng.randrange(46, 120)
+        bh = cv.rng.randrange(50, 250) * (1.0 - 0.45 * abs(x0 - cx) / cx * 0) + 30
+        bl.append((x0, hy - bh, x0 + bw, hy + 2))
+        for _ in range(int(bw * bh / 900)):
+            win.append((x0 + 6 + cv.rng.random() * (bw - 14), hy - bh + 8 + cv.rng.random() * (bh - 14)))
+        x0 += bw + cv.rng.randrange(-8, 6)
+    cv.over(cv.mask_draw(lambda d: [d.rectangle(b, fill=255) for b in bl], 0), ground)
+    cv.over(cv.mask_draw(lambda d: [d.rectangle((x, y, x + 4, y + 6), fill=255) for x, y in win], 0.5), c["A3"], 0.55)
+    # floor
+    floor = (cv.Y > hy).astype(np.float32)
+    cv.over(floor, mix(c["BG"], c["A4"], 0.12))
+    g = np.clip((cv.Y - hy) / (H - hy), 0, 1)
+    cv.over(floor * (1 - g) ** 2, c["A1"], 0.40)
+    lines = [((cx, hy), (cx + i * 300, H)) for i in range(-24, 25)]
+    ks = [hy + (H - hy) * (k / 14) ** 2.2 for k in range(1, 15)]
+
+    def f(d):
+        for a, b in lines:
+            d.line([a, b], fill=255, width=2)
+        for y in ks:
+            d.line([(0, y), (W, y)], fill=255, width=2)
+    gm = cv.mask_draw(f, 0)
+    fade = np.clip((cv.Y - hy) / 70, 0, 1) * floor
+    for blur, a in ((10, 0.55), (3, 0.5)):
+        mm = np.asarray(Image.fromarray((gm * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), dtype=np.float32) / 255
+        cv.over(mm * fade, c["A4"] if blur > 5 else c["A1"], a)
+    cv.over(gm * fade, mix(c["A1"], c["FG"], 0.5), 0.9)
+    cv.over(np.exp(-((cv.Y - hy) / 5) ** 2), mix(c["A2"], c["FG"], 0.4), 0.9)
+    cv.vignette(0.35)
+
+
+def ocean(cv, hero=True):  # deep water: light shafts, bubbles, dunes
+    c = cv.c
+    cv.vgrad(mix(c["BG"], c["A1"], 0.34), mix(c["BG"], c["A2"], 0.04), 0.0, 0.85)
+    depth = np.clip(1 - cv.Y / H, 0, 1)
+    for k in range(11):
+        x0 = cv.rng.uniform(-0.1, 1.1) * W
+        w = cv.rng.uniform(40, 120)
+        slope = cv.rng.uniform(0.25, 0.5)
+        ray = np.exp(-((cv.X - (x0 + cv.Y * slope)) / w) ** 2) * depth ** 1.6
+        cv.over(ray, mix(c["A1"], c["FG"], 0.5), 0.16)
+    cv.glow(W * 0.5, -80, 700, c["FG"], 0.22)
+    pts = [(cv.rng.random() * W, cv.rng.random() * H * 0.95, cv.rng.choice((3, 4, 5, 7, 9, 13, 18, 26))) for _ in range(70)]
+
+    def ring(d):
+        for x, y, r in pts:
+            d.ellipse((x - r, y - r, x + r, y + r), outline=255, width=2)
+    cv.over(cv.mask_draw(ring, 0.7), mix(c["A1"], c["FG"], 0.5), 0.5)
+    cv.over(cv.mask_draw(lambda d: [d.ellipse((x - r * 0.55, y - r * 0.6, x - r * 0.2, y - r * 0.25), fill=255) for x, y, r in pts if r > 6], 0.8), c["FG"], 0.6)
+    n = np.arange(W)
+    for k in range(3):
+        ph = cv.rng.random() * 9
+        ys = H * (0.80 + 0.07 * k) - 60 * (1 - np.abs(np.sin(n / (320 - 60 * k) + ph))) ** 1.5 - 14 * np.sin(n / 61 + ph)
+        cv.over((cv.Y > ys[None, :]).astype(np.float32), mix(c["BG"], c["A2"], 0.20 - 0.06 * k))
+    cv.vignette(0.5)
+
+
+def sakura(cv, hero=True):  # night blossom branch under a pale moon
+    c = cv.c
+    cv.vgrad(mix(c["BG"], c["A2"], 0.22), mix(c["BG"], c["A1"], 0.08))
+    cv.stars(120, 0.55, mix(c["FG"], c["A1"], 0.3))
+    mx, my = W * 0.70, H * 0.30
+    cv.glow(mx, my, 260, c["A1"], 0.30)
+    cv.glow(mx, my, 110, c["FG"], 0.30)
+    cv.over(cv.mask_draw(lambda d: d.ellipse((mx - 92, my - 92, mx + 92, my + 92), fill=255), 1.2), mix(c["FG"], c["A1"], 0.18), 0.95)
+    n = np.arange(W)
+    for k, a in enumerate((0.16, 0.30)):
+        ph = cv.rng.random() * 9
+        ys = H * (0.78 + 0.06 * k) - 90 * (1 - np.abs(np.sin(n / (260 - 40 * k) + ph))) ** 1.4
+        cv.over((cv.Y > ys[None, :]).astype(np.float32), mix(c["BG"], c["A2"], 0.20 - 0.1 * k))
+    segs, blossoms = [], []
+
+    def grow(x, y, ang, ln, w, depth):
+        x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
+        segs.append((x, y, x2, y2, w))
+        if depth >= 3 and cv.rng.random() < 0.7:
+            blossoms.append((x2, y2))
+        if depth == 0:
+            return
+        for _ in range(2 if cv.rng.random() < 0.85 else 3):
+            grow(x2, y2, ang + cv.rng.uniform(-0.75, 0.75), ln * cv.rng.uniform(0.66, 0.82), max(w * 0.68, 1.2), depth - 1)
+    grow(-30, H * 0.10, 0.34, 210, 15, 8)
+    grow(W + 30, H * 0.55, math.pi - 0.45, 180, 11, 7)
+    cv.over(cv.mask_draw(lambda d: [d.line([(a, b), (c2, d2)], fill=255, width=int(w)) for a, b, c2, d2, w in segs], 0.6),
+            mix(c["BG"], np.zeros(3, np.float32), 0.55))
+    cv.over(cv.mask_draw(lambda d: [d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=255) for x, y in blossoms], 12), c["A1"], 0.45)
+    rr = lambda: cv.rng.uniform(4, 9)
+    cv.over(cv.mask_draw(lambda d: [d.ellipse((x - r, y - r, x + r, y + r), fill=255) for x, y in blossoms for r in [rr()]], 0.6), c["A1"], 0.95)
+    cv.over(cv.mask_draw(lambda d: [d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=255) for x, y in blossoms], 0.4), mix(c["FG"], c["A3"], 0.4), 0.9)
+    pet = [(cv.rng.random() * W, cv.rng.random() * H, cv.rng.uniform(2, 5)) for _ in range(90)]
+    cv.over(cv.mask_draw(lambda d: [d.ellipse((x - r * 1.6, y - r, x + r * 1.6, y + r), fill=255) for x, y, r in pet], 0.8), c["A1"], 0.55)
+    cv.vignette(0.4)
+
+
 DESK = {5: ("horizon", horizon), 6: ("constellation", constellation), 7: ("topo", topo),
         8: ("circuit", circuit), 9: ("aurora", aurora), 10: ("mosaic", mosaic)}
-HERO = {"synthwave": lambda cv, hero=True: horizon(cv, hero, swap=True), "catppuccin": blobs, "nord": ridges, "amber": crt}
+HERO = {"synthwave": outrun, "macos": sonoma, "ocean": ocean, "sakura": sakura, "catppuccin": blobs, "nord": ridges, "amber": crt}
 
 
 def render(theme, style_fn, seed, out, hero=False):

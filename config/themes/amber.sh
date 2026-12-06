@@ -19,3 +19,5 @@ RAIN=on
 RAIN_RGB="1.0 0.69 0.0"
 WALL=amber.png
 MODE=dark
+FX=scan
+BAR=crt

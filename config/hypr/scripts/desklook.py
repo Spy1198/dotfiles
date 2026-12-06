@@ -39,35 +39,83 @@ def wall_of(t):
     return None
 
 
-def layout(d, cfg):
-    """Return the Waybar config for desktop d (1-4: unchanged). Same modules everywhere, so the generated
-    CSS still covers every variant; only placement, spacing and the bar's edge change."""
+CATS = {"stats": ("cpu", "memory"), "clock": ("clock",), "audio": ("custom/cava", "group/audio"),
+        "sys": ("custom/notifications", "network", "battery"), "tray": ("tray",)}
+
+# Theme-level Waybar layouts (BAR= in the theme file; styles live in theme-gen.py).
+# arr = (left, center, right) as lists of categories; pos top/bottom; h height; m margins (top, side); sp spacing.
+BARS = {
+    "pills":     dict(arr=(["stats"], ["clock"], ["audio", "sys", "tray"])),
+    "menubar":   dict(arr=(["stats"], [], ["audio", "sys", "tray", "clock"]), h=28, m=(0, 0), sp=4),
+    "slab":      dict(arr=(["clock", "stats"], [], ["audio", "sys", "tray"]), h=34, m=(8, 12), sp=6),
+    "terminal":  dict(arr=(["audio", "sys", "tray"], ["clock"], ["stats"]), pos="bottom", h=30, m=(6, 10), sp=4),
+    "soft":      dict(arr=(["clock"], ["stats"], ["audio", "sys", "tray"]), h=36, m=(10, 16), sp=8),
+    "neon":      dict(arr=(["tray", "sys"], ["clock"], ["audio", "stats"]), h=36, m=(8, 14), sp=10),
+    "underline": dict(arr=(["clock"], ["audio"], ["stats", "sys", "tray"]), h=32, m=(6, 14), sp=4),
+    "crt":       dict(arr=(["audio", "sys", "tray"], [], ["stats", "clock"]), h=26, m=(0, 0), sp=0),
+    "glass":     dict(arr=([], ["stats", "audio", "clock", "sys", "tray"], []), pos="bottom", h=38, m=(10, 24), sp=8),
+    "bubble":    dict(arr=(["sys", "audio"], ["clock"], ["tray", "stats"]), h=40, m=(12, 20), sp=10),
+}
+
+
+def bar_of(t):
+    try:
+        for line in open(f"{THEMES}/{t}.sh"):
+            if line.startswith("BAR="):
+                return line.split("=", 1)[1].strip().strip('"\'')
+    except OSError:
+        pass
+    return "pills"
+
+
+def split(cfg):
+    """module names grouped by category (keeping every module the base config has)."""
+    allm = cfg["modules-left"] + cfg["modules-center"] + cfg["modules-right"]
+    return {k: [m for m in allm if m in v] for k, v in CATS.items()}
+
+
+def apply_arrangement(c, arr, pos=None, h=None, m=None, sp=None):
+    g = split(c)
+    flat = lambda names: [x for n in names for x in g[n]]
+    c["modules-left"], c["modules-center"], c["modules-right"] = (flat(x) for x in arr)
+    if pos and pos != c.get("position", "top"):
+        c["position"] = pos   # the bar's outer margin follows it to the other edge
+        c["margin-top"], c["margin-bottom"] = c.get("margin-bottom", 0), c.get("margin-top", 0)
+    if h:
+        c["height"] = h
+    if sp is not None:
+        c["spacing"] = sp
+    if m:
+        top, side = m
+        c["margin-top"] = top if c.get("position", "top") == "top" else 0
+        c["margin-bottom"] = top if c.get("position") == "bottom" else 0
+        c["margin-left"] = c["margin-right"] = side
+
+
+def layout(d, cfg, theme_bar="pills"):
+    """Waybar config for desktop d under the theme's bar design. Same modules everywhere, so the generated
+    CSS covers every variant; desktops 5-10 then rearrange it on top."""
     c = copy.deepcopy(cfg)
-    L, C, R = (c["modules-left"], c["modules-center"], c["modules-right"])
-    stats = [m for m in L]          # cpu, memory
-    clock = [m for m in C]
-    tail = [m for m in R if m != "tray"]
-    tray = [m for m in R if m == "tray"]
-    audio = [m for m in tail if m in ("custom/cava", "group/audio")]
-    sys_ = [m for m in tail if m not in audio]
-    if d == 5:      # bar at the bottom, everything mirrored
-        c["position"] = "bottom"
-        c["modules-left"], c["modules-center"], c["modules-right"] = audio + sys_ + tray, clock, stats
-    elif d == 6:    # clock on the left, audio in the middle, stats on the right
-        c["modules-left"], c["modules-center"], c["modules-right"] = clock, audio, stats + sys_ + tray
+    spec = BARS.get(theme_bar, BARS["pills"])
+    apply_arrangement(c, **spec)
+    if d < 5:
+        return c
+    g = split(c)
+    stats, clock, audio, sys_, tray = g["stats"], g["clock"], g["audio"], g["sys"], g["tray"]
+    L, C, R = c["modules-left"], c["modules-center"], c["modules-right"]
+    flat = lambda *n: [x for k in n for x in g[k]]
+    if d == 5:      # mirrored, bottom
+        apply_arrangement(c, (["audio", "sys", "tray"], ["clock"], ["stats"]), pos="bottom")
+    elif d == 6:    # clock on the left, audio in the middle
+        apply_arrangement(c, (["clock"], ["audio"], ["stats", "sys", "tray"]), pos="top")
     elif d == 7:    # bottom, system cluster left, clock right
-        c["position"] = "bottom"
-        c["modules-left"], c["modules-center"], c["modules-right"] = sys_ + tray, audio, clock + stats
-    elif d == 8:    # compact: stats centred, everything else to the right, tighter spacing
-        c["spacing"] = 4
-        c["height"] = 30
-        c["modules-left"], c["modules-center"], c["modules-right"] = clock, stats, audio + sys_ + tray
-    elif d == 9:    # all on the left, clock alone on the right
-        c["modules-left"], c["modules-center"], c["modules-right"] = tray + sys_ + audio + stats, [], clock
-    elif d == 10:   # bottom, roomy, clock centred
-        c["position"] = "bottom"
-        c["spacing"] = 14
-        c["modules-left"], c["modules-center"], c["modules-right"] = stats + tray, clock, audio + sys_
+        apply_arrangement(c, (["sys", "tray"], ["audio"], ["clock", "stats"]), pos="bottom")
+    elif d == 8:    # compact, stats centred
+        apply_arrangement(c, (["clock"], ["stats"], ["audio", "sys", "tray"]), pos="top", h=30, sp=4)
+    elif d == 9:    # everything left, clock alone right
+        apply_arrangement(c, (["tray", "sys", "audio", "stats"], [], ["clock"]), pos="top")
+    elif d == 10:   # bottom dock-like, clock centred
+        apply_arrangement(c, (["stats", "tray"], ["clock"], ["audio", "sys"]), pos="bottom", sp=14)
     return c
 
 
@@ -95,7 +143,7 @@ def write_config(d):
     os.makedirs(os.path.dirname(ACTIVE), exist_ok=True)
     tmp = ACTIVE + ".tmp"
     with open(tmp, "w") as f:
-        json.dump(layout(d, cfg) if d >= 5 else cfg, f, indent=2)
+        json.dump(layout(d, cfg, bar_of(theme())), f, indent=2)
     os.replace(tmp, ACTIVE)
     return ACTIVE
 
@@ -119,7 +167,8 @@ def apply(d, force=False):
     except OSError:
         pass
     new_layout = write_config(d)
-    changed_layout = not last or (last[0] >= "5") != (d >= 5) or (d >= 5 and last[0] != str(d))
+    key = lambda dd, tt: f"{tt}:{dd if dd >= 5 else 0}"
+    changed_layout = not last or len(last) < 2 or key(int(last[0]), last[1]) != key(d, theme())
     w = wallpaper(d)
     if w and os.path.exists(w):
         subprocess.run(["awww", "img", "--resize", "crop", "--transition-type", "fade", "--transition-duration", "0.6", w],
