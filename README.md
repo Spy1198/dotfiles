@@ -37,8 +37,24 @@ Every theme also has its own Waybar (position, arrangement, wording and look; `B
 
 `Ctrl+Alt+Up` / `Ctrl+Alt+Down` step through the active theme's wallpaper and six generated backdrops (neon horizon, constellation, topographic lines, circuit traces, aurora, low-poly mosaic, all drawn in the active palette). `Ctrl+Alt+W` goes back to the theme's own wallpaper. Switching desktops never changes the wallpaper or the bar.
 
+## Install
+
+Needs an Arch-based system and Hyprland 0.55 or newer; see [Requirements](#requirements).
+
+```bash
+git clone https://github.com/Spy1198/dotfiles.git
+cd dotfiles
+./install.sh --all --dry-run   # see what it will do
+./install.sh --all
+```
+
+Options: `--packages` (pacman and AUR lists), `--configs` (dotfiles only), `--all` (both), `--msi-bravo15` (the optional USB fix, asks first) and `--dry-run` (print every step, change nothing). Existing configs are copied to `~/.dotfiles-backup/<timestamp>/` first. The package lists in `packages/` are a starting point, so read them with `--dry-run` before you install.
+
+After `./install.sh --configs`, **log out and back in**. Don't reload Hyprland in between: a session that started before the Lua config existed can't run the new scripts. To log out from a terminal use `hyprctl dispatch 'hl.dsp.exit()'`; plain `hyprctl dispatch exit` is invalid with the Lua config.
+
 ## Features
 
+- Hyprland config written in Lua (`hyprland.lua`) for Hyprland 0.57, which dropped `hyprland.conf`
 - Ten desktops shared across two monitors (switching one switches both)
 - A different Waybar for every theme (audio, Bluetooth, notifications, Wi-Fi, battery and the desktop number)
 - Themed GTK4 popups for Bluetooth, Sound, Wi-Fi and Power, opened from the bar (`config/hypr/scripts/panelkit.py` holds the shared style)
@@ -48,8 +64,8 @@ Every theme also has its own Waybar (position, arrangement, wording and look; `B
 - Cycle through generated backdrops with `Ctrl+Alt+Up/Down`, reset with `Ctrl+Alt+W`
 - A wallpaper overlay per theme, neon lock screen, clipboard history, screenshot editor, dropdown terminal, cava visualizer
 - Alt+Tab switcher and overview through hyprshell
-- `install.sh` with backups and a `--dry-run` mode
-- Optional watchdog for one laptop's USB controller crashes (see below)
+- `install.sh` with `--packages`, `--configs`, `--all`, `--msi-bravo15` and `--dry-run`, backing up existing configs first
+- USB watchdog (optional, MSI Bravo 15): a systemd service that resets the xHCI controller and restarts Bluetooth when it dies, plus a manual reset on `Ctrl+Alt+Shift+U` ([details](#msi-bravo-15-usb-fix-optional))
 
 ## Requirements
 
@@ -57,19 +73,6 @@ Every theme also has its own Waybar (position, arrangement, wording and look; `B
 - Hyprland 0.55 or newer. 0.57 dropped `hyprland.conf` entirely, so the config here is Lua only.
 - hyprshell 4.10.10 or newer (4.10.8 broke Alt+Tab on 0.57)
 - `python-pillow`, `python-numpy`, `python-gobject`, `gtk4`, `gtk4-layer-shell` (wallpaper generation and the popups), `power-profiles-daemon`, `papirus-icon-theme` and a Nerd Font (JetBrainsMono). `packages/pacman.txt` installs all of these; `papirus-folders` is in `packages/aur.txt`.
-
-## Install
-
-```bash
-git clone https://github.com/Spy1198/dotfiles.git
-cd dotfiles
-./install.sh --all --dry-run   # see what it will do
-./install.sh --all
-```
-
-Existing configs are copied to `~/.dotfiles-backup/<timestamp>/` first. The package lists in `packages/` are a starting point, so read them with `--dry-run` before you install.
-
-After `./install.sh --configs`, **log out and back in**. Don't reload Hyprland in between: a session that started before the Lua config existed can't run the new scripts. To log out from a terminal use `hyprctl dispatch 'hl.dsp.exit()'`; plain `hyprctl dispatch exit` is invalid with the Lua config.
 
 ## Before you run it
 
